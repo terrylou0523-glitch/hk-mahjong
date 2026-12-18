@@ -346,8 +346,8 @@
               <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i><span class="sm:hidden">示範</span><span class="hidden sm:inline">示範戰局</span>
             </button>
           </div>
-          <!-- Row 1, Col 2: Top Seat (Player 2 - 西 對家) -->
-          <div id="seatSlot2" class="min-h-0 min-w-0 flex"></div>
+          <!-- Row 1, Col 2: Top Seat (Player 3 - 北) -->
+          <div id="seatSlot3" class="min-h-0 min-w-0 flex"></div>
           <!-- Row 1, Col 3: Edit Players & Avatars -->
           <div class="flex items-start justify-end p-0.5">
             <button id="editPlayersBtn" type="button" class="liquid-btn min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-full text-white/95 text-[13px] font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
@@ -355,8 +355,8 @@
             </button>
           </div>
 
-          <!-- Row 2, Col 1: Left Seat (Player 3 - 北 上家) -->
-          <div id="seatSlot3" class="min-h-0 min-w-0 flex"></div>
+          <!-- Row 2, Col 1: Left Seat (Player 2 - 西) -->
+          <div id="seatSlot2" class="min-h-0 min-w-0 flex"></div>
           <!-- Row 2, Col 2: Center Mahjong Hub (Wind & Pass Dealer) -->
           <div class="min-h-0 min-w-0 flex flex-col items-center justify-center text-center gap-1 sm:gap-1.5 px-0.5">
             <div id="roundStatusText" class="text-[14px] sm:text-lg font-black text-amber-300 tracking-wide leading-tight">東圈東風</div>
@@ -366,13 +366,13 @@
               <i data-lucide="rotate-cw" class="w-3.5 h-3.5 shrink-0"></i><span>流局過莊</span>
             </button>
           </div>
-          <!-- Row 2, Col 3: Right Seat (Player 1 - 南 下家) -->
-          <div id="seatSlot1" class="min-h-0 min-w-0 flex"></div>
+          <!-- Row 2, Col 3: Right Seat (Player 0 - 東) -->
+          <div id="seatSlot0" class="min-h-0 min-w-0 flex"></div>
 
           <!-- Row 3, Col 1: Spacer -->
           <div></div>
-          <!-- Row 3, Col 2: Bottom Seat (Player 0 - 東 自己) -->
-          <div id="seatSlot0" class="min-h-0 min-w-0 flex"></div>
+          <!-- Row 3, Col 2: Bottom Seat (Player 1 - 南) -->
+          <div id="seatSlot1" class="min-h-0 min-w-0 flex"></div>
           <!-- Row 3, Col 3: Spacer -->
           <div></div>
         </div>
@@ -1554,7 +1554,7 @@
       document.getElementById('resetGameBtn').classList.toggle('hidden', !isHost);
       document.getElementById('undoBtn').disabled = state.rounds.length === 0;
 
-      // 4-Seat Mahjong Cross Table Slots (0=Bottom 東, 1=Right 南, 2=Top 西, 3=Left 北)
+      // 4-Seat Mahjong Cross Table Slots (3=Top 北, 1=Bottom 南, 2=Left 西, 0=Right 東)
       state.players.forEach((p, idx) => {
         const slot = document.getElementById('seatSlot' + idx);
         if (!slot) return;
