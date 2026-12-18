@@ -172,6 +172,85 @@
   <div id="appBgLayer"></div>
   <div id="appBgOverlay"></div>
 
+  <!-- WELCOME SCREEN & ROOM SETUP OVERLAY (Zero-Scroll 100dvh) -->
+  <div id="welcomeScreen" class="hidden fixed inset-0 z-40 h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col safe-top safe-bottom">
+    <!-- Sub-Step 1: Welcome Home -->
+    <div id="welcomeStepHome" class="flex-1 min-h-0 max-w-md w-full mx-auto px-4 sm:px-5 py-2.5 sm:py-4 flex flex-col justify-between">
+      <div class="shrink-0 flex items-center justify-between">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full liquid-sub text-[11px] font-semibold text-emerald-200/90">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 雲端同步計數版
+        </div>
+        <button id="welcomeThemeBtn" type="button" class="liquid-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white/95 transition cursor-pointer">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-fuchsia-300"></i>
+          <span>動漫背景</span>
+        </button>
+      </div>
+
+      <div class="flex-1 min-h-0 flex flex-col items-center justify-center text-center gap-2.5 sm:gap-4 py-2">
+        <div class="relative">
+          <img src="./apple-touch-icon.png" alt="鯉魚龍" class="w-20 h-20 sm:w-28 sm:h-28 rounded-[24px] sm:rounded-[28px] object-cover shadow-2xl ring-2 ring-amber-300/65" />
+          <div class="mahjong-tile w-7 h-8 rounded-lg flex items-center justify-center absolute -bottom-1.5 -right-2 rotate-6">
+            <span class="text-emerald-700 font-black text-sm leading-none">發</span>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-2xl sm:text-3xl font-black tracking-wide text-white drop-shadow">港式麻雀計數機</h2>
+          <p class="text-xs sm:text-sm text-emerald-200/85 font-medium">3番起 $8 · 10番封頂 $128 · 出銃全包</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-white/90">
+          <span class="liquid-sub px-2.5 py-1 rounded-full">4部手機即時同步</span>
+          <span class="liquid-sub px-2.5 py-1 rounded-full">只限房主改分</span>
+          <span class="liquid-sub px-2.5 py-1 rounded-full">36位動漫頭像</span>
+        </div>
+      </div>
+
+      <div class="shrink-0 glass-panel rounded-[26px] p-3.5 sm:p-4 space-y-2.5">
+        <button id="welcomeCreateRoomBtn" type="button" class="liquid-cta w-full py-3 sm:py-3.5 rounded-2xl active:scale-[0.99] text-emerald-950 font-black text-sm sm:text-base flex items-center justify-center gap-2 transition cursor-pointer">
+          <i data-lucide="plus-circle" class="w-5 h-5"></i> 開新房間
+        </button>
+
+        <button id="welcomeResumeRoomBtn" type="button" class="hidden liquid-btn w-full py-2 rounded-xl text-amber-200 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>繼續上次雀局（<span id="welcomeLastRoomCode" class="font-mono"></span>）</span>
+        </button>
+
+        <div class="pt-2 border-t border-white/15 flex items-center gap-2">
+          <input id="welcomeJoinInput" type="text" maxlength="15" placeholder="輸入房號觀戰（例：MJ-XXXXXX）" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#081713]/85 border border-emerald-700/75 text-white text-base sm:text-xs font-mono uppercase placeholder:normal-case placeholder:text-emerald-300/45 focus:outline-none focus:border-amber-400" />
+          <button id="welcomeJoinBtn" type="button" class="shrink-0 liquid-btn px-3.5 py-2 rounded-xl text-sky-200 font-bold text-xs transition cursor-pointer whitespace-nowrap">
+            入房觀戰
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-Step 2: 4-Player Name & Avatar Setup -->
+    <div id="welcomeStepSetup" class="hidden flex-1 min-h-0 max-w-md w-full mx-auto px-3 sm:px-4 py-2 sm:py-3 flex flex-col justify-between gap-1.5 sm:gap-2.5">
+      <div class="shrink-0 flex items-center justify-between gap-2">
+        <button id="setupBackBtn" type="button" class="liquid-btn px-2.5 py-1.5 rounded-full text-xs font-semibold text-white/90 flex items-center gap-1 transition cursor-pointer shrink-0">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 返回
+        </button>
+        <h2 class="text-sm sm:text-base font-bold text-white truncate">設定四家名單與頭像</h2>
+        <button id="setupRandomAvatarsBtn" type="button" class="liquid-btn px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-amber-200 flex items-center gap-1 transition cursor-pointer shrink-0">
+          <i data-lucide="shuffle" class="w-3 h-3"></i> 隨機頭像
+        </button>
+      </div>
+
+      <div id="setupPlayersList" class="flex-1 min-h-0 flex flex-col justify-evenly gap-1.5 sm:gap-2">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="shrink-0 space-y-1.5 pt-0.5">
+        <div class="flex items-center justify-between text-[11px] text-emerald-200/80 px-1">
+          <span>點擊頭像可從 36 位角色任揀</span>
+          <button id="setupFillDefaultBtn" type="button" class="text-amber-300 hover:text-amber-200 underline font-semibold cursor-pointer">填入預設名單</button>
+        </div>
+        <button id="setupStartRoomBtn" type="button" class="liquid-cta w-full py-2.5 sm:py-3.5 rounded-2xl active:scale-[0.99] text-emerald-950 font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="play-circle" class="w-5 h-5"></i> 開始開檯（進入牌桌）
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Top Header (Clean, No Room Code Badge) -->
   <header class="shrink-0 z-30 glass-dark safe-top">
     <div class="max-w-4xl mx-auto px-3 sm:px-4 py-1.5 sm:py-2.5 flex items-center justify-between gap-2">
@@ -724,6 +803,7 @@
     const WINDS = ['東', '南', '西', '北'];
     const PLAYER_COLORS = ['#fbbf24', '#38bdf8', '#f472b6', '#34d399'];
     const LOCAL_PREFS_KEY = 'hk_mahjong_local_prefs_v1';
+    const LAST_ROOM_KEY = 'hk_mahjong_last_room';
     const DEFAULT_PLAYERS = [
       { id: 0, name: '阿明', seat: '東', charId: 'char_02' }, // 五條悟
       { id: 1, name: '阿強', seat: '南', charId: 'char_00' }, // 路飛
@@ -867,7 +947,9 @@
     let resolveInitialSnapshot = null;
     let initialSnapshotPromise = Promise.resolve();
     let statsMobileSub = 'charts';
+    let charPickerMode = 'room';
     let activeCharPickerPlayerIdx = 0;
+    let setupPlayers = DEFAULT_PLAYERS.map(p => ({ ...p, name: '' }));
     let trendChartInstance = null;
     let fanChartInstance = null;
 
@@ -1920,10 +2002,118 @@
       }).join('');
     }
 
-    function openCharPicker(playerIdx) {
-      if (!isRealHost || state.role !== 'host') return;
+    function renderSetupPlayersList() {
+      const listEl = document.getElementById('setupPlayersList');
+      if (!listEl) return;
+      listEl.innerHTML = setupPlayers.map((p, idx) => {
+        const ch = getPlayerChar(p);
+        const isFirstDealer = idx === 0;
+        return `
+          <div class="${isFirstDealer ? 'liquid-card-dealer' : 'liquid-card'} rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 flex items-center gap-2.5 sm:gap-3">
+            <button type="button" data-setup-pick-char="${idx}" class="setup-pick-char-btn relative shrink-0 group cursor-pointer" title="點擊揀選動漫頭像">
+              <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl object-cover ring-2 ${isFirstDealer ? 'ring-amber-300/90' : 'ring-white/30'} shadow-lg group-hover:scale-105 transition" />
+              <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-black/80 border border-white/40 text-white flex items-center justify-center shadow">
+                <i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i>
+              </span>
+            </button>
+            <div class="flex-1 min-w-0 space-y-0.5 sm:space-y-1">
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded bg-white/15 border border-white/25 text-[10px] font-bold text-white shrink-0">${p.seat}${isFirstDealer ? '·莊' : ''}</span>
+                  <span class="text-[11px] text-amber-200/90 font-medium truncate">${escapeHtml(ch.name)} · ${escapeHtml(ch.series)}</span>
+                </div>
+                <button type="button" data-setup-pick-char="${idx}" class="setup-pick-char-btn shrink-0 px-2 py-0.5 rounded-full liquid-btn text-[10px] font-semibold text-white/90 cursor-pointer">
+                  揀頭像
+                </button>
+              </div>
+              <input type="text" data-setup-name="${idx}" value="${escapeHtml(p.name)}" maxlength="12" placeholder="輸入${p.seat}家名（例：${DEFAULT_PLAYERS[idx].name}）" class="w-full px-2.5 py-1 sm:py-1.5 rounded-xl bg-[#081713]/85 border border-emerald-700/75 text-white text-base sm:text-sm leading-tight placeholder:text-emerald-300/40 focus:outline-none focus:border-amber-400" />
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showWelcomeScreen(step = 'home') {
+      const ws = document.getElementById('welcomeScreen');
+      const homeEl = document.getElementById('welcomeStepHome');
+      const setupEl = document.getElementById('welcomeStepSetup');
+      if (!ws || !homeEl || !setupEl) return;
+      ws.classList.remove('hidden');
+      const isSetup = step === 'setup';
+      homeEl.classList.toggle('hidden', isSetup);
+      setupEl.classList.toggle('hidden', !isSetup);
+
+      let lastRoom = '';
+      let hasKey = false;
+      try {
+        lastRoom = (localStorage.getItem(LAST_ROOM_KEY) || '').trim().toUpperCase();
+        if (lastRoom && VALID_ROOM_REGEX.test(lastRoom)) {
+          hasKey = (localStorage.getItem('hostKey_' + lastRoom) || '').length >= 16;
+        }
+      } catch (e) {}
+      const resumeBtn = document.getElementById('welcomeResumeRoomBtn');
+      const lastCodeEl = document.getElementById('welcomeLastRoomCode');
+      if (resumeBtn && lastCodeEl) {
+        resumeBtn.classList.toggle('hidden', !hasKey);
+        if (hasKey) lastCodeEl.textContent = lastRoom;
+      }
+      if (isSetup) renderSetupPlayersList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function hideWelcomeScreen() {
+      const ws = document.getElementById('welcomeScreen');
+      if (ws) ws.classList.add('hidden');
+    }
+
+    async function startHostedRoom(playersList) {
+      if (roomUnsub) {
+        roomUnsub();
+        roomUnsub = null;
+      }
+      if (roundsUnsub) {
+        roundsUnsub();
+        roundsUnsub = null;
+      }
+      syncEpoch += 1;
+      currentRev = 0;
+      pendingWrites = 0;
+      nextRoundSeq = 1;
+      latestRemoteRounds = null;
+      hasAttemptedCreate = true;
+      syncStatus = 'connecting';
+
+      const newRoomCode = genCode('MJ', 6);
+      const newHostKey = genHostKey();
+      isRealHost = true;
+      hostKeyHash = await sha256Hex(newHostKey);
+      try {
+        localStorage.setItem('hostKey_' + newRoomCode, newHostKey);
+        localStorage.setItem(LAST_ROOM_KEY, newRoomCode);
+      } catch (e) {}
+      try {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('room', newRoomCode);
+        window.history.replaceState(null, '', nextUrl.toString());
+      } catch (e) {}
+
+      state = DEFAULT_STATE(newRoomCode, newHostKey, 'host');
+      state.players = sanitizePlayers(playersList);
+      hideWelcomeScreen();
+      renderAll();
+      updateSyncStatusUi();
+      syncRoomState({ isCreate: true });
+      subscribeRoom(newRoomCode);
+    }
+
+    function openCharPicker(playerIdx, mode = 'room') {
+      if (mode !== 'setup' && (!isRealHost || state.role !== 'host')) return;
+      charPickerMode = mode;
       activeCharPickerPlayerIdx = playerIdx;
-      document.getElementById('charPickerTitle').textContent = `幫「${state.players[playerIdx].name}」揀動漫角色（36 位任揀）`;
+      const targetPlayer = mode === 'setup' ? setupPlayers[playerIdx] : state.players[playerIdx];
+      const displayName = (targetPlayer.name || '').trim() || `${targetPlayer.seat}家（第 ${playerIdx + 1} 位）`;
+      document.getElementById('charPickerTitle').textContent = `幫「${displayName}」揀動漫角色（36 位任揀）`;
       document.getElementById('charSearchInput').value = '';
       renderCharPickerGrid('');
       document.getElementById('charPickerModal').classList.remove('hidden');
@@ -1931,7 +2121,8 @@
 
     function renderCharPickerGrid(query) {
       const q = query.trim().toLowerCase();
-      const currentCharId = state.players[activeCharPickerPlayerIdx].charId;
+      const targetList = charPickerMode === 'setup' ? setupPlayers : state.players;
+      const currentCharId = targetList[activeCharPickerPlayerIdx].charId;
       const list = ASSETS.characters.filter(c => !q || c.name.toLowerCase().includes(q) || c.series.toLowerCase().includes(q));
       const el = document.getElementById('charPickerGrid');
       if (list.length === 0) {
@@ -2122,8 +2313,16 @@
     });
     document.getElementById('charPickerGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('.select-char-btn');
-      if (!btn || !isRealHost || state.role !== 'host') return;
+      if (!btn) return;
       const cid = btn.getAttribute('data-select-char');
+      if (charPickerMode === 'setup') {
+        setupPlayers[activeCharPickerPlayerIdx].charId = cid;
+        document.getElementById('charPickerModal').classList.add('hidden');
+        renderSetupPlayersList();
+        showToast(`已揀選「${CHAR_MAP[cid].name}」`);
+        return;
+      }
+      if (!isRealHost || state.role !== 'host') return;
       state.players[activeCharPickerPlayerIdx].charId = cid;
       document.getElementById('charPickerModal').classList.add('hidden');
       if (!document.getElementById('playersModal').classList.contains('hidden')) {
@@ -2384,6 +2583,7 @@
       hostKeyHash = await sha256Hex(newHostKey);
       try {
         localStorage.setItem('hostKey_' + newRoomCode, newHostKey);
+        localStorage.setItem(LAST_ROOM_KEY, newRoomCode);
       } catch (e) {}
       try {
         const nextUrl = new URL(window.location.href);
@@ -2403,12 +2603,118 @@
       showToast('已重開新雀局並同步新房間');
     });
 
+    // Welcome & Setup Screen Event Listeners
+    document.getElementById('welcomeThemeBtn').addEventListener('click', () => {
+      renderThemePicker();
+      document.getElementById('themeModal').classList.remove('hidden');
+    });
+    document.getElementById('welcomeCreateRoomBtn').addEventListener('click', () => {
+      showWelcomeScreen('setup');
+    });
+    document.getElementById('welcomeResumeRoomBtn').addEventListener('click', () => {
+      let lastRoom = '';
+      try {
+        lastRoom = (localStorage.getItem(LAST_ROOM_KEY) || '').trim().toUpperCase();
+      } catch (e) {}
+      if (!lastRoom || !VALID_ROOM_REGEX.test(lastRoom)) return;
+      try {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('room', lastRoom);
+        window.history.replaceState(null, '', nextUrl.toString());
+      } catch (e) {}
+      hasAttemptedCreate = false;
+      currentRev = 0;
+      pendingWrites = 0;
+      hideWelcomeScreen();
+      initRoomSync();
+    });
+
+    function joinRoomFromWelcome() {
+      const inp = document.getElementById('welcomeJoinInput');
+      let code = (inp ? inp.value : '').trim().toUpperCase();
+      if (/^[A-Z0-9]{6,12}$/.test(code) && !code.startsWith('MJ-')) {
+        code = 'MJ-' + code;
+      }
+      if (!VALID_ROOM_REGEX.test(code)) {
+        showToast('請輸入有效房號（例如：MJ-XXXXXX）');
+        if (inp) inp.focus();
+        return;
+      }
+      try {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('room', code);
+        window.history.replaceState(null, '', nextUrl.toString());
+      } catch (e) {}
+      hasAttemptedCreate = false;
+      currentRev = 0;
+      pendingWrites = 0;
+      hideWelcomeScreen();
+      initRoomSync();
+    }
+    document.getElementById('welcomeJoinBtn').addEventListener('click', joinRoomFromWelcome);
+    document.getElementById('welcomeJoinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        joinRoomFromWelcome();
+      }
+    });
+
+    document.getElementById('setupBackBtn').addEventListener('click', () => {
+      showWelcomeScreen('home');
+    });
+    document.getElementById('setupPlayersList').addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-setup-name]');
+      if (!inp) return;
+      const idx = Number(inp.getAttribute('data-setup-name'));
+      setupPlayers[idx].name = inp.value;
+    });
+    document.getElementById('setupPlayersList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.setup-pick-char-btn');
+      if (!btn) return;
+      openCharPicker(Number(btn.getAttribute('data-setup-pick-char')), 'setup');
+    });
+    document.getElementById('setupRandomAvatarsBtn').addEventListener('click', () => {
+      const pool = [...ASSETS.characters];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      setupPlayers.forEach((p, idx) => {
+        if (pool[idx]) p.charId = pool[idx].id;
+      });
+      renderSetupPlayersList();
+      showToast('已隨機配對 4 位動漫角色');
+    });
+    document.getElementById('setupFillDefaultBtn').addEventListener('click', () => {
+      setupPlayers.forEach((p, idx) => {
+        if (!p.name.trim()) p.name = DEFAULT_PLAYERS[idx].name;
+      });
+      renderSetupPlayersList();
+      showToast('已填入預設名單');
+    });
+    document.getElementById('setupStartRoomBtn').addEventListener('click', async () => {
+      document.querySelectorAll('[data-setup-name]').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-setup-name'));
+        setupPlayers[idx].name = inp.value;
+      });
+      const missingIdx = setupPlayers.findIndex(p => !p.name.trim());
+      if (missingIdx !== -1) {
+        showToast('請先輸入四家名稱（或撳「填入預設名單」）');
+        const targetInp = document.querySelector(`[data-setup-name="${missingIdx}"]`);
+        if (targetInp) targetInp.focus();
+        return;
+      }
+      await startHostedRoom(setupPlayers);
+      showToast('已建立同步房間，開檯大吉！');
+    });
+
     // Init Room Sync
     async function initRoomSync() {
       const params = new URLSearchParams(window.location.search);
       const rawParam = (params.get('room') || '').trim().toUpperCase();
 
       if (rawParam && VALID_ROOM_REGEX.test(rawParam)) {
+        hideWelcomeScreen();
         let savedHostKey = '';
         try {
           savedHostKey = localStorage.getItem('hostKey_' + rawParam) || '';
@@ -2417,6 +2723,9 @@
         if (savedHostKey && savedHostKey.length >= 16) {
           isRealHost = true;
           hostKeyHash = await sha256Hex(savedHostKey);
+          try {
+            localStorage.setItem(LAST_ROOM_KEY, rawParam);
+          } catch (e) {}
           state = DEFAULT_STATE(rawParam, savedHostKey, 'host');
         } else {
           isRealHost = false;
@@ -2429,26 +2738,9 @@
         return;
       }
 
-      // No valid ?room= parameter: create a brand-new host room
-      const newRoomCode = genCode('MJ', 6);
-      const newHostKey = genHostKey();
-      isRealHost = true;
-      hasAttemptedCreate = true;
-      hostKeyHash = await sha256Hex(newHostKey);
-      try {
-        localStorage.setItem('hostKey_' + newRoomCode, newHostKey);
-      } catch (e) {}
-      try {
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.set('room', newRoomCode);
-        window.history.replaceState(null, '', nextUrl.toString());
-      } catch (e) {}
-
-      state = DEFAULT_STATE(newRoomCode, newHostKey, 'host');
-      renderAll();
-      updateSyncStatusUi();
-      syncRoomState({ isCreate: true });
-      subscribeRoom(newRoomCode);
+      // No ?room= parameter: show Welcome Page before creating a room
+      applyBackgroundTheme();
+      showWelcomeScreen('home');
     }
 
     initRoomSync();
