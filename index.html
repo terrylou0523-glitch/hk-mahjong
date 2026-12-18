@@ -2,9 +2,15 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#07120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="麻雀計數機" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
   <link rel="manifest" href="./manifest.json" />
   <title>港式麻雀計數機 · 動漫主題同步版 ($8-$128)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -14,12 +20,35 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
+    html, body {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
     body {
       font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #07120f;
       color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
       font-feature-settings: "tnum" on, "lnum" on;
+    }
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .safe-bottom {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom, 0px));
+    }
+    .tab-panel {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .tab-panel.hidden {
+      display: none !important;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     #appBgLayer {
@@ -137,295 +166,303 @@
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col">
 
   <!-- Full-Screen Dynamic Anime Background -->
   <div id="appBgLayer"></div>
   <div id="appBgOverlay"></div>
 
   <!-- Top Header (Clean, No Room Code Badge) -->
-  <header class="sticky top-0 z-30 glass-dark">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="mahjong-tile w-8 h-10 rounded-lg flex items-center justify-center shrink-0">
-          <span class="text-emerald-700 font-black text-base leading-none">發</span>
+  <header class="shrink-0 z-30 glass-dark safe-top">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-1.5 sm:py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div class="mahjong-tile w-7 h-8 sm:w-8 sm:h-10 rounded-lg flex items-center justify-center shrink-0">
+          <span class="text-emerald-700 font-black text-sm sm:text-base leading-none">發</span>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-sm sm:text-base tracking-wide text-white truncate">港式麻雀計數機</h1>
-          <p class="text-[11px] text-white/65 tracking-wide truncate">3番起 $8 · 10番封頂 $128 · 出銃全包</p>
+          <h1 class="font-bold text-[13px] sm:text-base tracking-wide text-white truncate">港式麻雀計數機</h1>
+          <p class="text-[10px] sm:text-[11px] text-white/65 tracking-wide truncate">3番起 $8 · 10番封頂 $128 · 出銃全包</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="openThemeBtn" type="button" class="liquid-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white/95 transition cursor-pointer" title="揀選動漫 UI 背景">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="openThemeBtn" type="button" class="liquid-btn flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-white/95 transition cursor-pointer" title="揀選動漫 UI 背景">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-fuchsia-300"></i>
           <span class="hidden sm:inline">動漫背景</span>
         </button>
-        <button id="roleToggleBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition border cursor-pointer" title="切換房主與朋友觀戰視角">
+        <button id="roleToggleBtn" type="button" class="flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition border cursor-pointer" title="切換房主與朋友觀戰視角">
           <i id="roleIcon" data-lucide="crown" class="w-3.5 h-3.5"></i>
           <span id="roleLabel">房主模式</span>
         </button>
-        <button id="shareRoomBtn" type="button" class="liquid-btn p-2 rounded-full text-white/90 transition cursor-pointer" title="分享同步房間">
-          <i data-lucide="share-2" class="w-4 h-4"></i>
+        <button id="shareRoomBtn" type="button" class="liquid-btn p-1.5 sm:p-2 rounded-full text-white/90 transition cursor-pointer" title="分享同步房間">
+          <i data-lucide="share-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Read-Only Viewer Banner -->
-  <div id="viewerBanner" class="hidden bg-sky-950/70 border-b border-sky-400/30 backdrop-blur-xl">
-    <div class="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-2 text-xs text-sky-100">
-      <div class="flex items-center gap-2">
-        <i data-lucide="lock" class="w-3.5 h-3.5 text-sky-300 shrink-0"></i>
-        <span><strong>同步觀戰模式（唯讀）</strong>：可即時瀏覽戰況、數據統計及切換動漫背景，僅房主可修改分數。</span>
+  <div id="viewerBanner" class="hidden shrink-0 bg-sky-950/70 border-b border-sky-400/30 backdrop-blur-xl">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-1 sm:py-1.5 flex items-center justify-between gap-2 text-[11px] sm:text-xs text-sky-100">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <i data-lucide="lock" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-sky-300 shrink-0"></i>
+        <span class="sm:hidden truncate"><strong>唯讀觀戰</strong>：可睇統計及換背景（僅房主改分）</span>
+        <span class="hidden sm:inline"><strong>同步觀戰模式（唯讀）</strong>：可即時瀏覽戰況、數據統計及切換動漫背景，僅房主可修改分數。</span>
       </div>
       <button id="switchToHostBtn" type="button" class="shrink-0 underline text-sky-200 hover:text-white font-medium cursor-pointer">切回房主</button>
     </div>
   </div>
 
-  <!-- Refined Floating Liquid Glass Pill Nav -->
-  <div class="max-w-4xl w-full mx-auto px-3 sm:px-4 pt-4">
-    <nav class="glass-panel rounded-full p-1.5 flex items-center gap-1 overflow-x-auto">
-      <button data-tab="table" class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
-        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> 牌桌記分
+  <!-- Refined Floating Liquid Glass Pill Nav (Zero Horizontal Overflow) -->
+  <div class="shrink-0 max-w-4xl w-full mx-auto px-2.5 sm:px-4 pt-1.5 sm:pt-2.5">
+    <nav class="glass-panel rounded-full p-1 sm:p-1.5 grid grid-cols-5 sm:flex items-center gap-0.5 sm:gap-1">
+      <button data-tab="table" class="nav-tab flex-1 flex items-center justify-center gap-1 px-1 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+        <i data-lucide="layout-grid" class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0"></i><span class="sm:hidden">牌桌</span><span class="hidden sm:inline">牌桌記分</span>
       </button>
-      <button data-tab="stats" class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
-        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> 數據統計
+      <button data-tab="stats" class="nav-tab flex-1 flex items-center justify-center gap-1 px-1 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+        <i data-lucide="bar-chart-3" class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0"></i><span class="sm:hidden">統計</span><span class="hidden sm:inline">數據統計</span>
       </button>
-      <button data-tab="history" class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
-        <i data-lucide="history" class="w-3.5 h-3.5"></i> 每鋪明細
-        <span id="historyCountBadge" class="text-[10px] px-1.5 py-0.5 bg-white/15 text-white rounded-full tabular-nums">0</span>
+      <button data-tab="history" class="nav-tab flex-1 flex items-center justify-center gap-1 px-1 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+        <i data-lucide="history" class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0"></i><span class="sm:hidden">明細</span><span class="hidden sm:inline">每鋪明細</span>
+        <span id="historyCountBadge" class="text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 bg-white/15 text-white rounded-full tabular-nums leading-none">0</span>
       </button>
-      <button data-tab="settle" class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
-        <i data-lucide="wallet" class="w-3.5 h-3.5"></i> 散場找數
+      <button data-tab="settle" class="nav-tab flex-1 flex items-center justify-center gap-1 px-1 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+        <i data-lucide="wallet" class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0"></i><span class="sm:hidden">找數</span><span class="hidden sm:inline">散場找數</span>
       </button>
-      <button data-tab="rules" class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
-        <i data-lucide="book-open" class="w-3.5 h-3.5"></i> 番數表與同步
+      <button data-tab="rules" class="nav-tab flex-1 flex items-center justify-center gap-1 px-1 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+        <i data-lucide="book-open" class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0"></i><span class="sm:hidden">番數</span><span class="hidden sm:inline">番數表與同步</span>
       </button>
     </nav>
   </div>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 pb-24">
+  <!-- Main Content (Viewport-Locked on Mobile, Scrollable inside Desktop Shell) -->
+  <main class="flex-1 min-h-0 max-w-4xl w-full mx-auto px-2.5 sm:px-4 pt-1.5 sm:pt-3 safe-bottom flex flex-col overflow-hidden sm:overflow-y-auto">
 
     <!-- TAB 1: TABLE -->
-    <section id="tab-table" class="space-y-4">
-      <!-- Round & Wind Bar -->
-      <div class="glass-panel rounded-[24px] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/50 flex flex-col items-center justify-center">
-            <span id="roundWindChar" class="text-lg font-black text-amber-300 leading-none">東</span>
-            <span class="text-[10px] text-amber-200/85 mt-0.5">圈風</span>
+    <section id="tab-table" class="tab-panel gap-1.5 sm:gap-3">
+      <!-- Round & Wind Bar (Single Row) -->
+      <div class="shrink-0 glass-panel rounded-2xl sm:rounded-[24px] px-2.5 py-1.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-amber-500/20 border border-amber-400/50 flex flex-col items-center justify-center shrink-0">
+            <span id="roundWindChar" class="text-sm sm:text-lg font-black text-amber-300 leading-none">東</span>
+            <span class="text-[8px] sm:text-[10px] text-amber-200/85">圈風</span>
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span id="roundStatusText" class="font-bold text-white text-sm sm:text-base">東圈 · 第 1 局</span>
-              <span id="dealerStreakBadge" class="hidden text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full">連莊 1</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="roundStatusText" class="font-bold text-white text-xs sm:text-base truncate">東圈 · 第 1 局</span>
+              <span id="dealerStreakBadge" class="hidden text-[10px] sm:text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">連莊 1</span>
             </div>
-            <p class="text-xs text-emerald-200/80 mt-0.5">目前莊家：<span id="currentDealerName" class="text-amber-300 font-semibold">阿明</span> · 已打 <span id="totalHandsLabel">0</span> 鋪</p>
+            <p class="text-[10px] sm:text-xs text-emerald-200/80 truncate">莊：<span id="currentDealerName" class="text-amber-300 font-semibold">阿明</span> · <span id="totalHandsLabel">0</span> 鋪</p>
           </div>
         </div>
 
-        <div id="hostRoundControls" class="flex items-center gap-2">
-          <button id="loadDemoBtn" type="button" class="liquid-btn px-3 py-1.5 rounded-full text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="載入 6 鋪示範戰局即時睇圖表統計">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 示範戰局
+        <div id="hostRoundControls" class="shrink-0 flex items-center gap-1 sm:gap-2">
+          <button id="loadDemoBtn" type="button" class="liquid-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-amber-200 text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap" title="載入 6 鋪示範戰局即時睇圖表統計">
+            <i data-lucide="sparkles" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i><span class="sm:hidden">示範</span><span class="hidden sm:inline">示範戰局</span>
           </button>
-          <button id="nextDealerBtn" type="button" class="liquid-btn px-3 py-1.5 rounded-full text-white/90 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="手動過莊">
-            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> 過莊
+          <button id="nextDealerBtn" type="button" class="liquid-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-white/90 text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap" title="手動過莊">
+            <i data-lucide="rotate-cw" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i><span>過莊</span>
           </button>
-          <button id="editPlayersBtn" type="button" class="liquid-btn px-3 py-1.5 rounded-full text-white/90 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
-            <i data-lucide="users" class="w-3.5 h-3.5"></i> 名單 / 角色
+          <button id="editPlayersBtn" type="button" class="liquid-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-white/90 text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
+            <i data-lucide="users" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i><span class="sm:hidden">名單</span><span class="hidden sm:inline">名單 / 角色</span>
           </button>
         </div>
       </div>
 
-      <!-- 4-Player Table Board -->
-      <div class="felt-bg rounded-[30px] p-4 sm:p-5">
-        <div id="playersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+      <!-- 4-Player Table Board (2x2 Grid Fits 1 Mobile Screen) -->
+      <div class="flex-1 min-h-0 felt-bg rounded-[22px] sm:rounded-[30px] p-2 sm:p-4 flex flex-col justify-between">
+        <div id="playersGrid" class="grid grid-cols-2 grid-rows-2 gap-1.5 sm:gap-3.5 flex-1 min-h-0">
           <!-- Rendered by JS -->
         </div>
 
-        <!-- Center Action Area -->
-        <div class="mt-4 pt-4 border-t border-emerald-600/40 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          <div id="hostPrimaryActions" class="flex-1 flex items-center gap-2.5">
-            <button id="openRecordBtn" type="button" class="liquid-cta flex-1 py-3.5 px-5 rounded-full active:scale-[0.99] text-emerald-950 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition cursor-pointer">
-              <i data-lucide="plus-circle" class="w-5 h-5"></i> 記一鋪
+        <!-- Center Action Area (Always Single Row) -->
+        <div class="shrink-0 mt-2 sm:mt-3.5 pt-2 sm:pt-3.5 border-t border-emerald-600/40 flex flex-row items-center justify-between gap-1.5 sm:gap-2.5">
+          <div id="hostPrimaryActions" class="flex-1 min-w-0 flex items-center gap-1.5 sm:gap-2.5">
+            <button id="openRecordBtn" type="button" class="liquid-cta flex-1 py-2 sm:py-3 px-3 sm:px-5 rounded-full active:scale-[0.99] text-emerald-950 font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="plus-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i> 記一鋪
             </button>
-            <button id="undoBtn" type="button" class="liquid-btn py-3.5 px-4 rounded-full disabled:opacity-35 disabled:cursor-not-allowed text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
-              <i data-lucide="undo-2" class="w-4 h-4"></i> Undo
+            <button id="undoBtn" type="button" class="liquid-btn py-2 sm:py-3 px-3 sm:px-4 rounded-full disabled:opacity-35 disabled:cursor-not-allowed text-white font-semibold text-xs sm:text-sm flex items-center gap-1 transition cursor-pointer shrink-0">
+              <i data-lucide="undo-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> Undo
             </button>
           </div>
 
-          <div id="viewerTableHint" class="hidden flex-1 flex items-center justify-between gap-2 py-2.5 px-4 rounded-full liquid-sub text-xs text-white/85">
-            <span><i data-lucide="eye" class="w-3.5 h-3.5 inline mr-1.5 text-sky-300"></i> 觀戰唯讀中（僅房主可改分）</span>
-            <button id="viewerQuickStatsBtn" type="button" class="px-3 py-1 rounded-full bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 text-sky-200 font-semibold text-[11px] transition cursor-pointer shrink-0">睇數據統計 →</button>
+          <div id="viewerTableHint" class="hidden flex-1 min-w-0 flex items-center justify-between gap-1.5 py-1.5 sm:py-2.5 px-2.5 sm:px-4 rounded-full liquid-sub text-[11px] sm:text-xs text-white/85">
+            <span class="truncate"><i data-lucide="eye" class="w-3 h-3 sm:w-3.5 sm:h-3.5 inline mr-1 text-sky-300"></i><span class="sm:hidden">觀戰唯讀</span><span class="hidden sm:inline">觀戰唯讀中（僅房主可改分）</span></span>
+            <button id="viewerQuickStatsBtn" type="button" class="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 text-sky-200 font-semibold text-[10px] sm:text-[11px] transition cursor-pointer shrink-0">統計 →</button>
           </div>
 
-          <button id="quickSettleBtn" type="button" class="liquid-btn py-3.5 px-5 rounded-full text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
-            <i data-lucide="calculator" class="w-4 h-4"></i> 即時找數
+          <button id="quickSettleBtn" type="button" class="liquid-btn py-2 sm:py-3 px-3 sm:px-5 rounded-full text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap">
+            <i data-lucide="calculator" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i><span class="sm:hidden">找數</span><span class="hidden sm:inline">即時找數</span>
           </button>
         </div>
       </div>
 
-      <!-- Recent 3 Rounds Mini Feed -->
-      <div class="glass-panel rounded-[24px] p-4">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-200/90">最近戰況</h2>
-          <button id="viewAllHistoryBtn" type="button" class="text-xs text-amber-300 hover:text-amber-200 font-medium cursor-pointer">睇全部 →</button>
+      <!-- Recent Rounds Compact Mini Strip -->
+      <div class="shrink-0 glass-panel rounded-[18px] sm:rounded-[22px] px-3 py-1.5 sm:px-4 sm:py-3">
+        <div class="flex items-center justify-between mb-1 sm:mb-2">
+          <h2 class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-200/90">最近戰況</h2>
+          <button id="viewAllHistoryBtn" type="button" class="text-[11px] sm:text-xs text-amber-300 hover:text-amber-200 font-medium cursor-pointer">睇全部 →</button>
         </div>
-        <div id="recentFeed" class="space-y-2">
+        <div id="recentFeed" class="space-y-1 sm:space-y-1.5">
           <!-- Rendered by JS -->
         </div>
       </div>
     </section>
 
     <!-- TAB 2: ANALYTICS / STATS -->
-    <section id="tab-stats" class="hidden space-y-4">
-      <!-- Top KPI Strip -->
-      <div id="statsKpiGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <section id="tab-stats" class="tab-panel hidden gap-1.5 sm:gap-3.5">
+      <!-- Top KPI Strip (Always 4 columns, single compact row) -->
+      <div id="statsKpiGrid" class="shrink-0 grid grid-cols-4 gap-1.5 sm:gap-3">
         <!-- Rendered by JS -->
       </div>
 
-      <!-- Charts Row -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="glass-panel rounded-[24px] p-4">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="trending-up" class="w-4 h-4 text-amber-400"></i> 四家淨額走勢圖
+      <!-- Mobile Sub-View Toggle (Zero-Scroll between Charts & Tables on Phone) -->
+      <div id="statsMobileSubNav" class="sm:hidden shrink-0 glass-panel rounded-full p-1 grid grid-cols-2 gap-1">
+        <button type="button" data-stats-sub="charts" class="stats-sub-btn py-1 rounded-full text-[11px] font-bold transition cursor-pointer">📈 走勢與番數圖</button>
+        <button type="button" data-stats-sub="tables" class="stats-sub-btn py-1 rounded-full text-[11px] font-bold transition cursor-pointer">🏆 雀技與提款機</button>
+      </div>
+
+      <!-- Charts Row (Fills remaining mobile viewport height dynamically) -->
+      <div id="statsChartsPanel" class="flex-1 min-h-0 flex flex-col sm:grid sm:grid-cols-2 gap-1.5 sm:gap-3.5 sm:flex-none">
+        <div class="flex-1 min-h-0 glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4 flex flex-col">
+          <div class="shrink-0 flex items-center justify-between mb-1 sm:mb-2">
+            <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400"></i> 四家淨額走勢圖
             </h3>
-            <span class="text-[11px] text-emerald-300/75">逐鋪累計 (HK$)</span>
+            <span class="text-[10px] sm:text-[11px] text-emerald-300/75">逐鋪累計 (HK$)</span>
           </div>
-          <div class="relative h-64">
+          <div class="relative flex-1 min-h-0 sm:flex-none sm:h-52">
             <canvas id="trendChartCanvas"></canvas>
           </div>
         </div>
 
-        <div class="glass-panel rounded-[24px] p-4">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="bar-chart-2" class="w-4 h-4 text-emerald-400"></i> 番數分佈統計
+        <div class="flex-1 min-h-0 glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4 flex flex-col">
+          <div class="shrink-0 flex items-center justify-between mb-1 sm:mb-2">
+            <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400"></i> 番數分佈統計
             </h3>
-            <span class="text-[11px] text-emerald-300/75">3番 至 10番次數</span>
+            <span class="text-[10px] sm:text-[11px] text-emerald-300/75">3番 至 10番次數</span>
           </div>
-          <div class="relative h-64">
+          <div class="relative flex-1 min-h-0 sm:flex-none sm:h-52">
             <canvas id="fanChartCanvas"></canvas>
           </div>
         </div>
       </div>
 
-      <!-- Detailed Player Stats Table -->
-      <div class="glass-panel rounded-[24px] p-4">
-        <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-1.5">
-          <i data-lucide="award" class="w-4 h-4 text-amber-400"></i> 四家詳細雀技數據
-        </h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs sm:text-sm text-left border-collapse">
-            <thead>
-              <tr class="border-b border-emerald-700/70 text-emerald-300">
-                <th class="py-2 px-2">玩家 / 角色</th>
-                <th class="py-2 px-2 text-right">淨輸贏</th>
-                <th class="py-2 px-2 text-right">食糊率</th>
-                <th class="py-2 px-2 text-right">自摸率</th>
-                <th class="py-2 px-2 text-right">出銃率</th>
-                <th class="py-2 px-2 text-right">平均番數</th>
-                <th class="py-2 px-2 text-right">最高單鋪</th>
-              </tr>
-            </thead>
-            <tbody id="detailedStatsBody" class="divide-y divide-emerald-800/50">
-              <!-- Rendered by JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Head-to-Head ATM Matrix (恩怨對戰矩陣) -->
-      <div class="glass-panel rounded-[24px] p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="swords" class="w-4 h-4 text-rose-400"></i> 恩怨對戰矩陣（邊個係邊個嘅「提款機」）
-            </h3>
-            <p class="text-[11px] text-emerald-300/75 mt-0.5">顯示「橫列玩家」從「直欄玩家」身上淨賺幾多錢（正數代表贏對方）</p>
+      <!-- Detailed Player Stats & H2H Matrix -->
+      <div id="statsTablesPanel" class="hidden sm:flex flex-1 min-h-0 flex-col gap-1.5 sm:gap-3.5 sm:flex-none">
+        <div class="glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4">
+          <h3 class="text-xs sm:text-sm font-bold text-white mb-1.5 sm:mb-2.5 flex items-center gap-1.5">
+            <i data-lucide="award" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400"></i> 四家詳細雀技數據
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[10px] sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="border-b border-emerald-700/70 text-emerald-300">
+                  <th class="py-1 sm:py-2 px-1 sm:px-2">玩家</th>
+                  <th class="py-1 sm:py-2 px-1 sm:px-2 text-right">淨額</th>
+                  <th class="py-1 sm:py-2 px-1 sm:px-2 text-right">糊率</th>
+                  <th class="py-1 sm:py-2 px-1 sm:px-2 text-right">摸率</th>
+                  <th class="py-1 sm:py-2 px-1 sm:px-2 text-right">銃率</th>
+                  <th class="py-1 sm:py-2 px-1 sm:px-2 text-right">均番</th>
+                  <th class="py-1 sm:py-2 px-1 sm:px-2 text-right">最高</th>
+                </tr>
+              </thead>
+              <tbody id="detailedStatsBody" class="divide-y divide-emerald-800/50">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
           </div>
-          <span id="atmHighlightBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/40">暫未有對戰紀錄</span>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-center border-collapse">
-            <thead id="h2hHead"></thead>
-            <tbody id="h2hBody" class="divide-y divide-emerald-800/50"></tbody>
-          </table>
+
+        <div class="glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4 space-y-1.5 sm:space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="swords" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400"></i> 恩怨對戰矩陣（提款機）
+              </h3>
+              <p class="hidden sm:block text-[11px] text-emerald-300/75 mt-0.5">顯示「橫列玩家」從「直欄玩家」身上淨賺幾多錢（正數代表贏對方）</p>
+            </div>
+            <span id="atmHighlightBadge" class="text-[10px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/40 truncate max-w-full">暫未有對戰紀錄</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[11px] sm:text-xs text-center border-collapse">
+              <thead id="h2hHead"></thead>
+              <tbody id="h2hBody" class="divide-y divide-emerald-800/50"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: HISTORY -->
-    <section id="tab-history" class="hidden space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-bold text-white">每鋪明細紀錄</h2>
-          <p class="text-xs text-emerald-200/80">所有記錄即時計算淨額，房主可刪除單鋪修正</p>
+    <!-- TAB 3: HISTORY (Internal Scroll Only, Zero Page Scroll) -->
+    <section id="tab-history" class="tab-panel hidden gap-2 sm:gap-3">
+      <div class="shrink-0 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 class="text-sm sm:text-base font-bold text-white truncate">每鋪明細紀錄</h2>
+          <p class="text-[11px] sm:text-xs text-emerald-200/80 truncate">即時計算淨額，房主可刪鋪修正</p>
         </div>
-        <button id="resetGameBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-950/85 hover:bg-rose-900 text-rose-200 border border-rose-700/60 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
-          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 重開新局
+        <button id="resetGameBtn" type="button" class="shrink-0 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-rose-950/85 hover:bg-rose-900 text-rose-200 border border-rose-700/60 text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
+          <i data-lucide="trash-2" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i> 重開新局
         </button>
       </div>
-      <div id="fullHistoryList" class="space-y-2.5">
+      <div id="fullHistoryList" class="flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5">
         <!-- Rendered by JS -->
       </div>
     </section>
 
     <!-- TAB 4: SETTLEMENT -->
-    <section id="tab-settle" class="hidden space-y-4">
-      <div class="glass-panel rounded-[24px] p-4 sm:p-5">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <i data-lucide="arrow-left-right" class="w-4 h-4 text-amber-400"></i> 最少轉帳找數方案
+    <section id="tab-settle" class="tab-panel hidden gap-1.5 sm:gap-3.5">
+      <div class="shrink-0 glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4">
+        <div class="flex items-center justify-between gap-2 mb-1.5 sm:mb-2.5">
+          <div class="min-w-0">
+            <h2 class="text-xs sm:text-base font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0"></i> 最少轉帳找數方案
             </h2>
-            <p class="text-xs text-emerald-200/80 mt-0.5">自動配對贏家同輸家，最多只需 3 次轉帳找清數</p>
+            <p class="hidden sm:block text-xs text-emerald-200/80 mt-0.5">自動配對贏家同輸家，最多只需 3 次轉帳找清數</p>
           </div>
-          <button id="copyWhatsappBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-xs flex items-center gap-1.5 shadow transition cursor-pointer shrink-0">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製 WhatsApp 戰報
+          <button id="copyWhatsappBtn" type="button" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 shadow transition cursor-pointer shrink-0">
+            <i data-lucide="copy" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i> 複製戰報
           </button>
         </div>
-        <div id="settlementList" class="space-y-2">
+        <div id="settlementList" class="space-y-1 sm:space-y-1.5">
           <!-- Rendered by JS -->
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="glass-panel rounded-[24px] p-4">
-          <h3 class="text-sm font-bold text-white mb-3">最終輸贏榜</h3>
-          <div id="rankingList" class="space-y-2"></div>
+      <div class="shrink-0 grid grid-cols-2 gap-1.5 sm:gap-3">
+        <div class="glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4">
+          <h3 class="text-xs sm:text-sm font-bold text-white mb-1.5 sm:mb-2.5">最終輸贏榜</h3>
+          <div id="rankingList" class="space-y-1 sm:space-y-1.5"></div>
         </div>
-        <div class="glass-panel rounded-[24px] p-4">
-          <h3 class="text-sm font-bold text-white mb-3">今晚雀局之最</h3>
-          <div id="funStatsList" class="space-y-2.5 text-xs"></div>
+        <div class="glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4">
+          <h3 class="text-xs sm:text-sm font-bold text-white mb-1.5 sm:mb-2.5">今晚雀局之最</h3>
+          <div id="funStatsList" class="space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs"></div>
         </div>
       </div>
 
-      <div class="glass-dark border border-emerald-800/70 rounded-2xl p-4">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-semibold text-emerald-300">WhatsApp 戰報預覽</span>
-          <span class="text-[11px] text-emerald-400/70">可直接貼落群組</span>
+      <div class="flex-1 min-h-0 flex flex-col glass-dark border border-emerald-800/70 rounded-2xl p-2.5 sm:p-4">
+        <div class="shrink-0 flex items-center justify-between mb-1 sm:mb-2">
+          <span class="text-[11px] sm:text-xs font-semibold text-emerald-300">WhatsApp 戰報預覽</span>
+          <span class="text-[10px] sm:text-[11px] text-emerald-400/70">可直接貼落群組</span>
         </div>
-        <pre id="whatsappPreview" class="text-xs text-emerald-100/90 whitespace-pre-wrap font-mono leading-relaxed"></pre>
+        <pre id="whatsappPreview" class="flex-1 min-h-0 overflow-y-auto select-text text-[11px] sm:text-xs text-emerald-100/90 whitespace-pre-wrap font-mono leading-snug sm:leading-relaxed"></pre>
       </div>
     </section>
 
     <!-- TAB 5: RULES & SYNC ARCHITECTURE -->
-    <section id="tab-rules" class="hidden space-y-4">
-      <div class="glass-panel rounded-[24px] p-4 sm:p-5">
-        <h2 class="text-base font-bold text-white mb-1">港式半辣上計錢表（3番起 · 10番封頂）</h2>
-        <p class="text-xs text-emerald-200/80 mb-3">出銃全包由出銃者支付全額；自摸由其餘三家各付一半（合共 1.5 倍）。</p>
+    <section id="tab-rules" class="tab-panel hidden gap-1.5 sm:gap-3.5">
+      <div class="shrink-0 glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4">
+        <h2 class="text-xs sm:text-base font-bold text-white mb-0.5 sm:mb-1">港式半辣上計錢表（3番起 · 10番封頂）</h2>
+        <p class="text-[10px] sm:text-xs text-emerald-200/80 mb-1.5 sm:mb-2.5">出銃全包由出銃者支付全額；自摸三家各付一半（合共 1.5 倍）。</p>
         <div class="overflow-x-auto">
-          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+          <table class="w-full text-[11px] sm:text-sm text-left border-collapse">
             <thead>
               <tr class="border-b border-emerald-700 text-emerald-300">
-                <th class="py-2 px-2">番數</th>
-                <th class="py-2 px-2 text-right">出銃全包</th>
-                <th class="py-2 px-2 text-right">自摸（每家付）</th>
-                <th class="py-2 px-2 text-right">自摸（贏家總收）</th>
+                <th class="py-1 sm:py-2 px-1.5 sm:px-2">番數</th>
+                <th class="py-1 sm:py-2 px-1.5 sm:px-2 text-right">出銃全包</th>
+                <th class="py-1 sm:py-2 px-1.5 sm:px-2 text-right">自摸(每家)</th>
+                <th class="py-1 sm:py-2 px-1.5 sm:px-2 text-right">自摸(總收)</th>
               </tr>
             </thead>
             <tbody id="payoutTableBody" class="divide-y divide-emerald-800/60"></tbody>
@@ -433,25 +470,25 @@
         </div>
       </div>
 
-      <div class="glass-panel rounded-[24px] p-4 sm:p-5 space-y-3">
-        <h2 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> 「淨係開房人改到」同步權限設計
+      <div class="flex-1 min-h-0 overflow-y-auto glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4 space-y-1.5 sm:space-y-3">
+        <h2 class="text-xs sm:text-base font-bold text-white flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0"></i> 「淨係開房人改到」同步權限設計
         </h2>
-        <p class="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
-          正式部署成多人同步版（接駁免費層 <strong>Firebase Firestore</strong> 或 <strong>Supabase Realtime</strong>）時，無須朋友註冊登入，透過「雙密鑰」機制即可喺資料庫層面鎖死只有開房房主寫入到：
+        <p class="hidden sm:block text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
+          正式部署成多人同步版（接駁免費層 <strong>Firebase Firestore</strong>）時，無須朋友註冊登入，透過「雙密鑰」機制即可喺資料庫層面鎖死只有開房房主寫入到：
         </p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div class="liquid-sub rounded-2xl p-3">
-            <div class="font-bold text-amber-300 mb-1">1. 開房產生密鑰</div>
-            <p class="text-emerald-200/80 leading-relaxed">房主開新房時產生隨機 <code class="text-amber-200">roomId</code> 及私密 <code class="text-amber-200">hostKey</code>，只有房主手機儲起 <code class="text-amber-200">hostKey</code>。</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-2.5 text-[11px] sm:text-xs">
+          <div class="liquid-sub rounded-xl sm:rounded-2xl p-2 sm:p-3">
+            <div class="font-bold text-amber-300 mb-0.5 sm:mb-1">1. 開房產生密鑰</div>
+            <p class="text-emerald-200/80 leading-snug sm:leading-relaxed">開新房產生 <code class="text-amber-200">roomId</code> 及私密 <code class="text-amber-200">hostKey</code>，僅存於房主手機。</p>
           </div>
-          <div class="liquid-sub rounded-2xl p-3">
-            <div class="font-bold text-sky-300 mb-1">2. 分享唯讀連結</div>
-            <p class="text-emerald-200/80 leading-relaxed">朋友開 <code class="text-sky-200">?room=MJ-8492</code> 只訂閱即時更新，介面自動隱藏所有修改掣，但可自訂本機背景。</p>
+          <div class="liquid-sub rounded-xl sm:rounded-2xl p-2 sm:p-3">
+            <div class="font-bold text-sky-300 mb-0.5 sm:mb-1">2. 分享唯讀連結</div>
+            <p class="text-emerald-200/80 leading-snug sm:leading-relaxed">朋友打開 <code class="text-sky-200">?room=...</code> 即時同步睇戰況與圖表，且可自訂本機背景。</p>
           </div>
-          <div class="liquid-sub rounded-2xl p-3">
-            <div class="font-bold text-emerald-300 mb-1">3. 後端強制驗證</div>
-            <p class="text-emerald-200/80 leading-relaxed">資料庫 Security Rule 檢查寫入必須附帶正確 <code class="text-emerald-200">hostKey</code>，其他人改前端都寫入唔到。</p>
+          <div class="liquid-sub rounded-xl sm:rounded-2xl p-2 sm:p-3">
+            <div class="font-bold text-emerald-300 mb-0.5 sm:mb-1">3. 後端強制驗證</div>
+            <p class="text-emerald-200/80 leading-snug sm:leading-relaxed">Firestore Rule 核對 SHA-256 憑證，無密鑰改前端亦寫入唔到。</p>
           </div>
         </div>
       </div>
@@ -460,28 +497,28 @@
 
   <!-- MODAL: RECORD A HAND (記一鋪) -->
   <div id="recordModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="liquid-modal w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl">
-      <div class="sticky top-0 bg-[#0f261f]/95 backdrop-blur px-5 py-3.5 border-b border-emerald-800/70 flex items-center justify-between z-10">
-        <h3 class="font-bold text-white text-base">記一鋪</h3>
-        <button id="closeRecordModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-emerald-800/70 text-emerald-200 cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
+    <div class="liquid-modal w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[96dvh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-[#0f261f]/95 backdrop-blur px-4 sm:px-5 py-2.5 sm:py-3.5 border-b border-emerald-800/70 flex items-center justify-between z-10">
+        <h3 class="font-bold text-white text-sm sm:text-base">記一鋪</h3>
+        <button id="closeRecordModalBtn" type="button" class="p-1 sm:p-1.5 rounded-lg hover:bg-emerald-800/70 text-emerald-200 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4 sm:w-5 sm:h-5"></i>
         </button>
       </div>
 
-      <div class="p-5 space-y-4">
+      <div class="p-3.5 sm:p-5 space-y-2.5 sm:space-y-4">
         <div class="grid grid-cols-2 gap-1.5 bg-[#081713] p-1 rounded-xl border border-emerald-900/70">
           <button id="modeNormalBtn" type="button" class="py-2 rounded-lg text-xs font-bold transition cursor-pointer">食糊計分</button>
           <button id="modeFalseBtn" type="button" class="py-2 rounded-lg text-xs font-bold transition cursor-pointer">詐糊罰款</button>
         </div>
 
-        <div id="normalWinFields" class="space-y-4">
+        <div id="normalWinFields" class="space-y-2 sm:space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-emerald-300 mb-2">1. 邊個食糊？</label>
+            <label class="block text-[11px] sm:text-xs font-semibold text-emerald-300 mb-1 sm:mb-2">1. 邊個食糊？</label>
             <div id="winnerChoices" class="grid grid-cols-2 gap-2"></div>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-emerald-300 mb-2">2. 食糊方式</label>
+            <label class="block text-[11px] sm:text-xs font-semibold text-emerald-300 mb-1 sm:mb-2">2. 食糊方式</label>
             <div class="grid grid-cols-2 gap-2">
               <button id="typeDiscardBtn" type="button" class="py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer">出銃（全包）</button>
               <button id="typeSelfBtn" type="button" class="py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer">自摸（三家各付半）</button>
@@ -489,7 +526,7 @@
           </div>
 
           <div id="discarderSection">
-            <label class="block text-xs font-semibold text-emerald-300 mb-2">邊個出銃？</label>
+            <label class="block text-[11px] sm:text-xs font-semibold text-emerald-300 mb-1 sm:mb-2">邊個出銃？</label>
             <div id="discarderChoices" class="grid grid-cols-3 gap-2"></div>
           </div>
 
@@ -502,11 +539,11 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-emerald-300 mb-2">3. 番數（3番起 · 10番封頂）</label>
+            <label class="block text-[11px] sm:text-xs font-semibold text-emerald-300 mb-1 sm:mb-2">3. 番數（3番起 · 10番封頂）</label>
             <div id="fanChoices" class="grid grid-cols-4 gap-2"></div>
           </div>
 
-          <label class="flex items-center justify-between bg-[#081713] border border-emerald-900/70 rounded-xl px-3.5 py-2.5 text-xs text-emerald-200 cursor-pointer select-none">
+          <label class="flex items-center justify-between bg-[#081713] border border-emerald-900/70 rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2.5 text-[11px] sm:text-xs text-emerald-200 cursor-pointer select-none">
             <span>入數後自動過莊（閒家食糊預設過莊）</span>
             <input id="advanceDealerCheckbox" type="checkbox" class="accent-amber-400 w-4 h-4" />
           </label>
@@ -529,12 +566,12 @@
           </div>
         </div>
 
-        <div class="bg-[#081713] border border-emerald-800/80 rounded-2xl p-3.5">
-          <div class="text-[11px] font-semibold text-emerald-300/80 mb-2">銀碼變動預覽</div>
+        <div class="bg-[#081713] border border-emerald-800/80 rounded-2xl p-2 sm:p-3.5">
+          <div class="text-[10px] sm:text-[11px] font-semibold text-emerald-300/80 mb-1 sm:mb-2">銀碼變動預覽</div>
           <div id="deltaPreview" class="grid grid-cols-4 gap-2 text-center"></div>
         </div>
 
-        <button id="confirmRecordBtn" type="button" class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-950 font-extrabold text-sm shadow-lg transition cursor-pointer">
+        <button id="confirmRecordBtn" type="button" class="w-full py-2.5 sm:py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-950 font-extrabold text-sm shadow-lg transition cursor-pointer">
           確認入數
         </button>
       </div>
@@ -829,6 +866,7 @@
     let hasAttemptedCreate = false;
     let resolveInitialSnapshot = null;
     let initialSnapshotPromise = Promise.resolve();
+    let statsMobileSub = 'charts';
     let activeCharPickerPlayerIdx = 0;
     let trendChartInstance = null;
     let fanChartInstance = null;
@@ -1373,7 +1411,7 @@
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const t = btn.getAttribute('data-tab');
         const active = t === state.activeTab;
-        btn.className = `nav-tab flex-1 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer ${
+        btn.className = `nav-tab flex-1 flex items-center justify-center gap-1 px-1 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer ${
           active ? 'bg-white/20 text-white shadow-inner border border-white/25' : 'text-white/65 hover:text-white hover:bg-white/10 border border-transparent'
         }`;
         document.getElementById('tab-' + t).classList.toggle('hidden', !active);
@@ -1401,7 +1439,7 @@
       document.getElementById('resetGameBtn').classList.toggle('hidden', !isHost);
       document.getElementById('undoBtn').disabled = state.rounds.length === 0;
 
-      // 4 Players Grid with Anime Avatars
+      // 4 Players Grid with Anime Avatars (Adaptive 2x2)
       const grid = document.getElementById('playersGrid');
       grid.innerHTML = state.players.map((p, idx) => {
         const bal = totals[idx];
@@ -1410,38 +1448,41 @@
         const balColor = bal > 0 ? 'text-emerald-300' : bal < 0 ? 'text-rose-400' : 'text-slate-200';
         const cardClass = isDealer ? 'liquid-card-dealer' : 'liquid-card';
         return `
-          <div class="${cardClass} rounded-[24px] p-4 sm:p-5 flex flex-col justify-between transition duration-200 hover:-translate-y-0.5">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3.5 min-w-0">
+          <div class="${cardClass} h-full min-h-0 rounded-[18px] sm:rounded-[24px] p-2 sm:p-4 flex flex-col justify-between transition duration-200">
+            <div class="flex items-start justify-between gap-1.5 sm:gap-3 min-w-0">
+              <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <button type="button" data-pick-char="${idx}" class="pick-char-btn relative shrink-0 group ${isHost ? 'cursor-pointer' : 'cursor-default'}" title="${isHost ? '點擊更換動漫角色' : ch.name}">
-                  <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-14 h-14 rounded-2xl object-cover ring-2 ${isDealer ? 'ring-amber-300/90' : 'ring-white/30'} shadow-lg group-hover:scale-105 transition" />
-                  ${isHost ? '<span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-black/75 backdrop-blur border border-white/35 text-white flex items-center justify-center shadow"><i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i></span>' : ''}
+                  <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-9 h-9 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl object-cover ring-2 ${isDealer ? 'ring-amber-300/90' : 'ring-white/30'} shadow-lg group-hover:scale-105 transition" />
+                  ${isHost ? '<span class="hidden sm:flex absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-black/75 backdrop-blur border border-white/35 text-white items-center justify-center shadow"><i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i></span>' : ''}
                 </button>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="w-5 h-5 rounded-md bg-white/15 border border-white/25 text-[11px] font-bold text-white flex items-center justify-center shrink-0">${p.seat}</span>
-                    <span class="font-bold text-white text-base tracking-wide truncate">${escapeHtml(p.name)}</span>
+                  <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
+                    <span class="w-4 h-4 sm:w-5 sm:h-5 rounded bg-white/15 border border-white/25 text-[10px] sm:text-[11px] font-bold text-white flex items-center justify-center shrink-0">${p.seat}</span>
+                    <span class="font-bold text-white text-xs sm:text-base tracking-wide truncate">${escapeHtml(p.name)}</span>
                   </div>
-                  <div class="text-[11px] text-amber-200/90 font-medium truncate mt-0.5">${escapeHtml(ch.name)} · ${escapeHtml(ch.series)}</div>
-                  <div class="text-[11px] text-white/60 mt-1 tabular-nums">食糊 ${stats[idx].wins} · 自摸 ${stats[idx].selfDraws} · 出銃 ${stats[idx].discardsGiven}</div>
+                  <div class="text-[10px] sm:text-[11px] text-amber-200/90 font-medium truncate mt-0.5">${escapeHtml(ch.name)}<span class="hidden sm:inline"> · ${escapeHtml(ch.series)}</span></div>
                 </div>
               </div>
-              ${isDealer ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-emerald-950 font-black text-[10px] tracking-wider shadow shrink-0 self-start">莊</span>' : ''}
+              ${isDealer ? '<span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-amber-300 text-emerald-950 font-black text-[9px] sm:text-[10px] tracking-wider shadow shrink-0">莊</span>' : ''}
             </div>
-            <div class="mt-4 pt-3 border-t border-white/15 flex items-baseline justify-between">
-              <span class="text-[11px] uppercase tracking-wider text-white/55">即時淨額</span>
-              <span class="text-2xl sm:text-[26px] font-black tracking-tight tabular-nums ${balColor}">${formatMoney(bal)}</span>
+            <div class="text-[10px] sm:text-[11px] text-white/60 tabular-nums truncate mt-0.5 sm:mt-1.5">
+              <span class="sm:hidden">糊${stats[idx].wins} · 摸${stats[idx].selfDraws} · 銃${stats[idx].discardsGiven}</span>
+              <span class="hidden sm:inline">食糊 ${stats[idx].wins} · 自摸 ${stats[idx].selfDraws} · 出銃 ${stats[idx].discardsGiven}</span>
+            </div>
+            <div class="mt-1 sm:mt-2.5 pt-1 sm:pt-2.5 border-t border-white/15 flex items-baseline justify-between gap-1">
+              <span class="text-[10px] sm:text-[11px] uppercase tracking-wider text-white/55"><span class="sm:hidden">淨額</span><span class="hidden sm:inline">即時淨額</span></span>
+              <span class="text-lg sm:text-2xl font-black tracking-tight tabular-nums leading-none ${balColor}">${formatMoney(bal)}</span>
             </div>
           </div>
         `;
       }).join('');
 
-      // Recent Feed
+      // Recent Feed (Compact 1-line mini rows on Table tab)
       const recentEl = document.getElementById('recentFeed');
       if (state.rounds.length === 0) {
-        recentEl.innerHTML = `<div class="text-center py-5 text-xs text-emerald-200/70">未有紀錄，撳「記一鋪」開始計數，或者撳右上「示範戰局」即時睇圖表統計！</div>`;
+        recentEl.innerHTML = `<div class="text-center py-1 sm:py-3 text-[11px] sm:text-xs text-emerald-200/70">未有紀錄，撳「記一鋪」開始計數或撳「示範」睇圖表</div>`;
       } else {
-        recentEl.innerHTML = [...state.rounds].reverse().slice(0, 3).map(r => renderRoundCard(r, false)).join('');
+        recentEl.innerHTML = [...state.rounds].reverse().slice(0, 2).map(r => renderRecentMiniRow(r)).join('');
       }
 
       // Full History
@@ -1455,22 +1496,69 @@
       // Settlement Tab
       renderSettlementTab(totals, stats);
 
-      // Stats Tab (only render charts when tab is visible to keep canvas sizing crisp)
+      // Stats Tab (ensure mobile sub-view visibility BEFORE Chart.js measures canvas bounds)
+      updateStatsSubViewUi();
       if (state.activeTab === 'stats') {
         renderStatsTab(analytics);
       }
 
-      // Payout Table
+      // Payout Table (Compact rows fit cleanly on mobile)
       document.getElementById('payoutTableBody').innerHTML = Object.entries(PAYOUT_TABLE).map(([fan, amt]) => `
         <tr class="${fan === '10' ? 'bg-amber-400/15 font-bold text-amber-200' : 'text-emerald-100'}">
-          <td class="py-2.5 px-2">${fan} 番 ${fan === '3' ? '<span class="text-[10px] bg-emerald-800 text-emerald-200 px-1.5 py-0.5 rounded ml-1">起糊</span>' : ''}${fan === '10' ? '<span class="text-[10px] bg-amber-400 text-emerald-950 px-1.5 py-0.5 rounded ml-1">封頂</span>' : ''}</td>
-          <td class="py-2.5 px-2 text-right font-mono font-bold">$${amt}</td>
-          <td class="py-2.5 px-2 text-right font-mono">$${amt / 2}</td>
-          <td class="py-2.5 px-2 text-right font-mono text-emerald-300">$${amt * 1.5}</td>
+          <td class="py-1 sm:py-2 px-1.5 sm:px-2">${fan} 番 ${fan === '3' ? '<span class="text-[9px] sm:text-[10px] bg-emerald-800 text-emerald-200 px-1 py-0.5 rounded ml-1">起糊</span>' : ''}${fan === '10' ? '<span class="text-[9px] sm:text-[10px] bg-amber-400 text-emerald-950 px-1 py-0.5 rounded ml-1">封頂</span>' : ''}</td>
+          <td class="py-1 sm:py-2 px-1.5 sm:px-2 text-right font-mono font-bold">$${amt}</td>
+          <td class="py-1 sm:py-2 px-1.5 sm:px-2 text-right font-mono">$${amt / 2}</td>
+          <td class="py-1 sm:py-2 px-1.5 sm:px-2 text-right font-mono text-emerald-300">$${amt * 1.5}</td>
         </tr>
       `).join('');
 
       if (window.lucide) lucide.createIcons();
+    }
+
+    function updateStatsSubViewUi() {
+      const chartsPanel = document.getElementById('statsChartsPanel');
+      const tablesPanel = document.getElementById('statsTablesPanel');
+      if (chartsPanel && tablesPanel) {
+        const showCharts = statsMobileSub === 'charts';
+        chartsPanel.classList.toggle('hidden', !showCharts);
+        chartsPanel.classList.add('sm:grid');
+        tablesPanel.classList.toggle('hidden', showCharts);
+        tablesPanel.classList.add('sm:flex');
+      }
+      document.querySelectorAll('.stats-sub-btn').forEach(btn => {
+        const active = btn.getAttribute('data-stats-sub') === statsMobileSub;
+        btn.className = `stats-sub-btn py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+          active ? 'bg-white/20 text-white shadow-inner border border-white/25' : 'text-white/65 hover:text-white border border-transparent'
+        }`;
+      });
+    }
+
+    function renderRecentMiniRow(r) {
+      let text = '';
+      let badge = '';
+      if (r.mode === 'normal') {
+        const wName = escapeHtml(state.players[r.winnerId].name);
+        if (r.winType === 'discard') {
+          const lName = escapeHtml(state.players[r.discarderId].name);
+          text = `<strong class="text-white">${wName}</strong> 食 <strong class="text-rose-300">${lName}</strong>`;
+          badge = `<span class="px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/35 text-[10px] font-bold shrink-0">${r.fan}番 $${PAYOUT_TABLE[r.fan]}</span>`;
+        } else {
+          text = `<strong class="text-white">${wName}</strong> 自摸${r.baoEnabled ? '·包' : ''}`;
+          badge = `<span class="px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/35 text-[10px] font-bold shrink-0">${r.fan}番 +$${PAYOUT_TABLE[r.fan] * 1.5}</span>`;
+        }
+      } else {
+        text = `<strong class="text-rose-300">${escapeHtml(state.players[r.falsePlayerId].name)}</strong> 詐糊`;
+        badge = `<span class="px-1.5 py-0.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/40 text-[10px] font-bold shrink-0">-$${r.falseAmountPerPlayer * 3}</span>`;
+      }
+      return `
+        <div class="liquid-sub rounded-xl px-2.5 py-1 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-[10px] font-mono text-emerald-400/80 shrink-0">#${r.handNo} ${r.windLabel}</span>
+            <span class="text-emerald-100 truncate">${text}</span>
+          </div>
+          ${badge}
+        </div>
+      `;
     }
 
     function renderStatsTab(analytics) {
@@ -1482,23 +1570,23 @@
         : '—';
       const selfRateAll = normalHands > 0 ? Math.round((totalSelfDraws / normalHands) * 100) + '%' : '—';
 
-      // KPI Strip
+      // KPI Strip (4 compact cards in 1 row)
       document.getElementById('statsKpiGrid').innerHTML = `
-        <div class="glass-panel rounded-[24px] p-4">
-          <div class="text-[11px] text-emerald-300/80">總局數</div>
-          <div class="text-xl font-black text-white mt-1">${nHands} <span class="text-xs font-medium text-emerald-300">鋪</span></div>
+        <div class="glass-panel rounded-2xl sm:rounded-[24px] p-2 sm:p-3.5">
+          <div class="text-[10px] sm:text-[11px] text-emerald-300/80 truncate">總局數</div>
+          <div class="text-sm sm:text-xl font-black text-white mt-0.5 sm:mt-1 tabular-nums">${nHands} <span class="text-[10px] sm:text-xs font-medium text-emerald-300">鋪</span></div>
         </div>
-        <div class="glass-panel rounded-[24px] p-4">
-          <div class="text-[11px] text-emerald-300/80">全場總流轉金額</div>
-          <div class="text-xl font-black text-amber-300 mt-1">$${totalPotTurnover}</div>
+        <div class="glass-panel rounded-2xl sm:rounded-[24px] p-2 sm:p-3.5">
+          <div class="text-[10px] sm:text-[11px] text-emerald-300/80 truncate"><span class="sm:hidden">總流轉</span><span class="hidden sm:inline">全場總流轉金額</span></div>
+          <div class="text-sm sm:text-xl font-black text-amber-300 mt-0.5 sm:mt-1 tabular-nums">$${totalPotTurnover}</div>
         </div>
-        <div class="glass-panel rounded-[24px] p-4">
-          <div class="text-[11px] text-emerald-300/80">全場平均食糊番數</div>
-          <div class="text-xl font-black text-emerald-300 mt-1">${avgFanAll} <span class="text-xs font-medium">番</span></div>
+        <div class="glass-panel rounded-2xl sm:rounded-[24px] p-2 sm:p-3.5">
+          <div class="text-[10px] sm:text-[11px] text-emerald-300/80 truncate"><span class="sm:hidden">平均番</span><span class="hidden sm:inline">全場平均食糊番數</span></div>
+          <div class="text-sm sm:text-xl font-black text-emerald-300 mt-0.5 sm:mt-1 tabular-nums">${avgFanAll} <span class="text-[10px] sm:text-xs font-medium">番</span></div>
         </div>
-        <div class="glass-panel rounded-[24px] p-4">
-          <div class="text-[11px] text-emerald-300/80">全場自摸比例</div>
-          <div class="text-xl font-black text-sky-300 mt-1">${selfRateAll}</div>
+        <div class="glass-panel rounded-2xl sm:rounded-[24px] p-2 sm:p-3.5">
+          <div class="text-[10px] sm:text-[11px] text-emerald-300/80 truncate"><span class="sm:hidden">自摸率</span><span class="hidden sm:inline">全場自摸比例</span></div>
+          <div class="text-sm sm:text-xl font-black text-sky-300 mt-0.5 sm:mt-1 tabular-nums">${selfRateAll}</div>
         </div>
       `;
 
@@ -1513,21 +1601,21 @@
         const balCls = totals[i] > 0 ? 'text-emerald-300' : totals[i] < 0 ? 'text-rose-400' : 'text-slate-300';
         return `
           <tr class="text-emerald-50">
-            <td class="py-2.5 px-2">
-              <div class="flex items-center gap-2">
-                <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-8 h-8 rounded-lg object-cover border border-emerald-600/70 shrink-0" />
-                <div>
-                  <div class="font-bold text-white">${escapeHtml(p.name)}</div>
-                  <div class="text-[10px] text-amber-300/80">${escapeHtml(ch.name)}</div>
+            <td class="py-1.5 sm:py-2 px-1 sm:px-2">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-5 h-5 sm:w-8 sm:h-8 rounded-md sm:rounded-lg object-cover border border-emerald-600/70 shrink-0" />
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate max-w-[52px] sm:max-w-none">${escapeHtml(p.name)}</div>
+                  <div class="hidden sm:block text-[10px] text-amber-300/80">${escapeHtml(ch.name)}</div>
                 </div>
               </div>
             </td>
-            <td class="py-2.5 px-2 text-right font-mono font-bold ${balCls}">${formatMoney(totals[i])}</td>
-            <td class="py-2.5 px-2 text-right font-mono">${winRate} <span class="text-[10px] text-emerald-300/70">(${s.wins})</span></td>
-            <td class="py-2.5 px-2 text-right font-mono">${selfRate} <span class="text-[10px] text-emerald-300/70">(${s.selfDraws})</span></td>
-            <td class="py-2.5 px-2 text-right font-mono text-rose-300">${discRate} <span class="text-[10px] opacity-75">(${s.discardsGiven})</span></td>
-            <td class="py-2.5 px-2 text-right font-mono">${avgFan}</td>
-            <td class="py-2.5 px-2 text-right font-mono text-amber-300">${s.biggestWin > 0 ? '+$' + s.biggestWin : '—'}</td>
+            <td class="py-1.5 sm:py-2 px-1 sm:px-2 text-right font-mono font-bold ${balCls}">${formatMoney(totals[i])}</td>
+            <td class="py-1.5 sm:py-2 px-1 sm:px-2 text-right font-mono">${winRate}<span class="hidden sm:inline text-[10px] text-emerald-300/70"> (${s.wins})</span></td>
+            <td class="py-1.5 sm:py-2 px-1 sm:px-2 text-right font-mono">${selfRate}<span class="hidden sm:inline text-[10px] text-emerald-300/70"> (${s.selfDraws})</span></td>
+            <td class="py-1.5 sm:py-2 px-1 sm:px-2 text-right font-mono text-rose-300">${discRate}<span class="hidden sm:inline text-[10px] opacity-75"> (${s.discardsGiven})</span></td>
+            <td class="py-1.5 sm:py-2 px-1 sm:px-2 text-right font-mono">${avgFan}</td>
+            <td class="py-1.5 sm:py-2 px-1 sm:px-2 text-right font-mono text-amber-300">${s.biggestWin > 0 ? '+$' + s.biggestWin : '—'}</td>
           </tr>
         `;
       }).join('');
@@ -1547,18 +1635,18 @@
 
       document.getElementById('h2hHead').innerHTML = `
         <tr class="border-b border-emerald-700/70 text-emerald-300">
-          <th class="py-2 px-2 text-left">贏家 ╲ 對手</th>
-          ${state.players.map(p => `<th class="py-2 px-2">${escapeHtml(p.name)}</th>`).join('')}
+          <th class="py-1 sm:py-2 px-1 sm:px-2 text-left">贏╲輸</th>
+          ${state.players.map(p => `<th class="py-1 sm:py-2 px-1 sm:px-2 truncate max-w-[60px]">${escapeHtml(p.name)}</th>`).join('')}
         </tr>
       `;
       document.getElementById('h2hBody').innerHTML = state.players.map((p, i) => `
         <tr>
-          <td class="py-2.5 px-2 text-left font-bold text-white">${escapeHtml(p.name)}</td>
+          <td class="py-1.5 sm:py-2 px-1 sm:px-2 text-left font-bold text-white truncate max-w-[64px]">${escapeHtml(p.name)}</td>
           ${state.players.map((_, j) => {
-            if (i === j) return `<td class="py-2.5 px-2 text-slate-500">—</td>`;
+            if (i === j) return `<td class="py-1.5 sm:py-2 px-1 sm:px-2 text-slate-500">—</td>`;
             const v = h2h[i][j];
             const cls = v > 0 ? 'text-emerald-300 font-bold' : v < 0 ? 'text-rose-400 font-semibold' : 'text-slate-400';
-            return `<td class="py-2.5 px-2 font-mono ${cls}">${formatMoney(v)}</td>`;
+            return `<td class="py-1.5 sm:py-2 px-1 sm:px-2 font-mono ${cls}">${formatMoney(v)}</td>`;
           }).join('')}
         </tr>
       `).join('');
@@ -1673,20 +1761,20 @@
       const settleEl = document.getElementById('settlementList');
 
       if (state.rounds.length === 0 || transfers.length === 0) {
-        settleEl.innerHTML = `<div class="bg-[#091c16]/90 border border-emerald-800/50 rounded-xl p-4 text-center text-xs text-emerald-300/75">目前各家平手，無需轉帳。</div>`;
+        settleEl.innerHTML = `<div class="bg-[#091c16]/90 border border-emerald-800/50 rounded-xl p-2.5 sm:p-4 text-center text-[11px] sm:text-xs text-emerald-300/75">目前各家平手，無需轉帳。</div>`;
       } else {
         settleEl.innerHTML = transfers.map(t => {
           const fromP = state.players[t.from], toP = state.players[t.to];
           return `
-            <div class="liquid-sub rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-sm">
-                <img src="${getPlayerChar(fromP).img}" alt="" class="w-7 h-7 rounded-full object-cover border border-rose-400/60" />
-                <span class="font-bold text-rose-300">${escapeHtml(fromP.name)}</span>
-                <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-400"></i>
-                <img src="${getPlayerChar(toP).img}" alt="" class="w-7 h-7 rounded-full object-cover border border-emerald-400/60" />
-                <span class="font-bold text-emerald-300">${escapeHtml(toP.name)}</span>
+            <div class="liquid-sub rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm min-w-0">
+                <img src="${getPlayerChar(fromP).img}" alt="" class="w-5 h-5 sm:w-7 sm:h-7 rounded-full object-cover border border-rose-400/60 shrink-0" />
+                <span class="font-bold text-rose-300 truncate">${escapeHtml(fromP.name)}</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0"></i>
+                <img src="${getPlayerChar(toP).img}" alt="" class="w-5 h-5 sm:w-7 sm:h-7 rounded-full object-cover border border-emerald-400/60 shrink-0" />
+                <span class="font-bold text-emerald-300 truncate">${escapeHtml(toP.name)}</span>
               </div>
-              <span class="font-mono font-black text-base text-amber-300">$${t.amount}</span>
+              <span class="font-mono font-black text-sm sm:text-base text-amber-300 shrink-0">$${t.amount}</span>
             </div>
           `;
         }).join('');
@@ -1697,13 +1785,13 @@
         const cls = p.bal > 0 ? 'text-emerald-300' : p.bal < 0 ? 'text-rose-400' : 'text-slate-300';
         const medal = rank === 0 && p.bal > 0 ? '👑' : `${rank + 1}.`;
         return `
-          <div class="flex items-center justify-between liquid-sub rounded-xl px-3 py-2 text-xs sm:text-sm">
-            <div class="flex items-center gap-2">
-              <span class="w-5 text-center font-bold text-amber-300">${medal}</span>
-              <img src="${getPlayerChar(p).img}" alt="" class="w-7 h-7 rounded-lg object-cover border border-emerald-700/70" />
-              <span class="font-semibold text-white">${escapeHtml(p.name)}</span>
+          <div class="flex items-center justify-between liquid-sub rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-sm gap-1">
+            <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+              <span class="w-4 text-center font-bold text-amber-300 shrink-0">${medal}</span>
+              <img src="${getPlayerChar(p).img}" alt="" class="w-5 h-5 sm:w-7 sm:h-7 rounded-md sm:rounded-lg object-cover border border-emerald-700/70 shrink-0" />
+              <span class="font-semibold text-white truncate">${escapeHtml(p.name)}</span>
             </div>
-            <span class="font-mono font-bold ${cls}">${formatMoney(p.bal)}</span>
+            <span class="font-mono font-bold shrink-0 ${cls}">${formatMoney(p.bal)}</span>
           </div>
         `;
       }).join('');
@@ -1711,15 +1799,15 @@
       const maxSelf = Math.max(...stats.map(s => s.selfDraws));
       const maxDisc = Math.max(...stats.map(s => s.discardsGiven));
       const maxWin = Math.max(...stats.map(s => s.biggestWin));
-      const selfKing = maxSelf > 0 ? state.players.filter((_, i) => stats[i].selfDraws === maxSelf).map(p => p.name).join('、') + `（${maxSelf}次）` : '—';
-      const discKing = maxDisc > 0 ? state.players.filter((_, i) => stats[i].discardsGiven === maxDisc).map(p => p.name).join('、') + `（${maxDisc}次）` : '—';
-      const bigWinner = maxWin > 0 ? state.players.filter((_, i) => stats[i].biggestWin === maxWin).map(p => p.name).join('、') + `（+$${maxWin}）` : '—';
+      const selfKing = maxSelf > 0 ? state.players.filter((_, i) => stats[i].selfDraws === maxSelf).map(p => p.name).join('、') + `(${maxSelf})` : '—';
+      const discKing = maxDisc > 0 ? state.players.filter((_, i) => stats[i].discardsGiven === maxDisc).map(p => p.name).join('、') + `(${maxDisc})` : '—';
+      const bigWinner = maxWin > 0 ? state.players.filter((_, i) => stats[i].biggestWin === maxWin).map(p => p.name).join('、') + `(+$${maxWin})` : '—';
 
       document.getElementById('funStatsList').innerHTML = `
-        <div class="flex justify-between liquid-sub rounded-xl px-3 py-2"><span class="text-emerald-300/80">總局數</span><span class="font-bold text-white">${state.rounds.length} 鋪</span></div>
-        <div class="flex justify-between liquid-sub rounded-xl px-3 py-2"><span class="text-emerald-300/80">自摸王</span><span class="font-bold text-emerald-300">${escapeHtml(selfKing)}</span></div>
-        <div class="flex justify-between liquid-sub rounded-xl px-3 py-2"><span class="text-emerald-300/80">出銃王</span><span class="font-bold text-rose-300">${escapeHtml(discKing)}</span></div>
-        <div class="flex justify-between liquid-sub rounded-xl px-3 py-2"><span class="text-emerald-300/80">單鋪最大</span><span class="font-bold text-amber-300">${escapeHtml(bigWinner)}</span></div>
+        <div class="flex justify-between gap-1 liquid-sub rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5"><span class="text-emerald-300/80 shrink-0">總局數</span><span class="font-bold text-white truncate">${state.rounds.length} 鋪</span></div>
+        <div class="flex justify-between gap-1 liquid-sub rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5"><span class="text-emerald-300/80 shrink-0">自摸王</span><span class="font-bold text-emerald-300 truncate">${escapeHtml(selfKing)}</span></div>
+        <div class="flex justify-between gap-1 liquid-sub rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5"><span class="text-emerald-300/80 shrink-0">出銃王</span><span class="font-bold text-rose-300 truncate">${escapeHtml(discKing)}</span></div>
+        <div class="flex justify-between gap-1 liquid-sub rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5"><span class="text-emerald-300/80 shrink-0">單鋪最大</span><span class="font-bold text-amber-300 truncate">${escapeHtml(bigWinner)}</span></div>
       `;
 
       document.getElementById('whatsappPreview').textContent = buildWhatsappReport(ranked, transfers);
@@ -1759,16 +1847,16 @@
 
         document.getElementById('winnerChoices').innerHTML = state.players.map((p, idx) => {
           const active = idx === formState.winnerId;
-          return `<button type="button" data-winner="${idx}" class="winner-btn py-2 px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-between gap-2 ${
+          return `<button type="button" data-winner="${idx}" class="winner-btn py-1.5 sm:py-2 px-2 sm:px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-between gap-2 ${
             active ? 'bg-amber-400 text-emerald-950 border-amber-300' : 'bg-[#081713] text-emerald-100 border-emerald-800 hover:border-emerald-600'
-          }"><div class="flex items-center gap-2 min-w-0"><img src="${getPlayerChar(p).img}" alt="" class="w-6 h-6 rounded-full object-cover shrink-0" /><span class="truncate">${escapeHtml(p.name)}</span></div><span class="text-[10px] opacity-75 shrink-0">${p.seat}${idx === state.dealerIndex ? '·莊' : ''}</span></button>`;
+          }"><div class="flex items-center gap-2 min-w-0"><img src="${getPlayerChar(p).img}" alt="" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover shrink-0" /><span class="truncate">${escapeHtml(p.name)}</span></div><span class="text-[10px] opacity-75 shrink-0">${p.seat}${idx === state.dealerIndex ? '·莊' : ''}</span></button>`;
         }).join('');
 
         const isDiscard = formState.winType === 'discard';
-        document.getElementById('typeDiscardBtn').className = `py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+        document.getElementById('typeDiscardBtn').className = `py-1.5 sm:py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
           isDiscard ? 'bg-rose-500/25 text-rose-200 border-rose-400' : 'bg-[#081713] text-emerald-200 border-emerald-800'
         }`;
-        document.getElementById('typeSelfBtn').className = `py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+        document.getElementById('typeSelfBtn').className = `py-1.5 sm:py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
           !isDiscard ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400' : 'bg-[#081713] text-emerald-200 border-emerald-800'
         }`;
         document.getElementById('discarderSection').classList.toggle('hidden', !isDiscard);
@@ -1777,7 +1865,7 @@
         const others = state.players.filter(p => p.id !== formState.winnerId);
         document.getElementById('discarderChoices').innerHTML = others.map(p => {
           const active = p.id === formState.discarderId;
-          return `<button type="button" data-discarder="${p.id}" class="discarder-btn py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 truncate ${
+          return `<button type="button" data-discarder="${p.id}" class="discarder-btn py-1.5 sm:py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 truncate ${
             active ? 'bg-rose-500 text-white border-rose-400' : 'bg-[#081713] text-emerald-100 border-emerald-800 hover:border-rose-500/60'
           }"><img src="${getPlayerChar(p).img}" alt="" class="w-5 h-5 rounded-full object-cover shrink-0" /><span class="truncate">${escapeHtml(p.name)}</span></button>`;
         }).join('');
@@ -1796,7 +1884,7 @@
           const f = Number(fan);
           const active = f === formState.fan;
           const displayAmt = isDiscard ? `$${amt}` : `$${amt / 2}×3`;
-          return `<button type="button" data-fan="${f}" class="fan-btn py-2 px-1 rounded-xl border transition cursor-pointer flex flex-col items-center ${
+          return `<button type="button" data-fan="${f}" class="fan-btn py-1 sm:py-2 px-1 rounded-xl border transition cursor-pointer flex flex-col items-center ${
             active ? 'bg-amber-400 text-emerald-950 border-amber-300 font-extrabold' : 'bg-[#081713] text-emerald-100 border-emerald-800 hover:border-amber-400/60'
           }"><span class="text-xs font-bold">${f}番</span><span class="text-[10px] opacity-80">${displayAmt}</span></button>`;
         }).join('');
@@ -1824,7 +1912,7 @@
         const d = deltas[i];
         const cls = d > 0 ? 'text-emerald-300' : d < 0 ? 'text-rose-400' : 'text-slate-500';
         return `
-          <div class="bg-[#0e241d] rounded-xl p-2">
+          <div class="bg-[#0e241d] rounded-xl p-1.5 sm:p-2">
             <div class="text-[11px] text-emerald-200/80 truncate">${escapeHtml(p.name)}</div>
             <div class="text-xs sm:text-sm font-black mt-0.5 ${cls}">${formatMoney(d)}</div>
           </div>
@@ -1937,6 +2025,24 @@
         state.activeTab = btn.getAttribute('data-tab');
         renderAll();
       });
+    });
+
+    document.querySelectorAll('.stats-sub-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        statsMobileSub = btn.getAttribute('data-stats-sub') || 'charts';
+        updateStatsSubViewUi();
+        if (state.activeTab === 'stats') {
+          renderStatsTab(computeAnalytics());
+        }
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.activeTab === 'stats') {
+        updateStatsSubViewUi();
+        if (trendChartInstance) trendChartInstance.resize();
+        if (fanChartInstance) fanChartInstance.resize();
+      }
     });
 
     function toggleRole(targetRole) {
