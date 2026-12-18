@@ -172,6 +172,13 @@
       from { opacity: 0; transform: translate(-50%, 16px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
+    .popup-enter {
+      animation: popupScale 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes popupScale {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
@@ -590,83 +597,91 @@
     </section>
   </main>
 
-  <!-- MODAL: RECORD A HAND (記一鋪) -->
-  <div id="recordModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="liquid-modal w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[95dvh] overflow-y-auto shadow-2xl">
-      <div class="sticky top-0 bg-[#0f261f]/95 backdrop-blur px-4 sm:px-5 py-2.5 sm:py-3.5 border-b border-emerald-800/70 flex items-center justify-between z-10">
-        <h3 class="font-bold text-white text-[15px] sm:text-base">記一鋪</h3>
-        <button id="closeRecordModalBtn" type="button" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-emerald-800/70 text-emerald-200 cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+  <!-- MODAL: RECORD A HAND (記一鋪 · 懸浮彈窗) -->
+  <div id="recordModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+    <div id="recordModalCard" class="liquid-modal w-full max-w-[356px] sm:max-w-md rounded-[24px] max-h-[86dvh] overflow-y-auto shadow-2xl border border-white/25">
+      <div class="sticky top-0 bg-[#0f261f]/95 backdrop-blur px-3.5 sm:px-4 py-2 sm:py-2.5 border-b border-emerald-800/70 flex items-center justify-between gap-2 z-10">
+        <div class="flex items-center gap-2 min-w-0">
+          <img id="recordWinnerAvatar" src="" alt="" class="w-8 h-8 rounded-xl object-cover ring-2 ring-amber-300/80 shrink-0" />
+          <div class="min-w-0 flex items-center gap-1.5">
+            <h3 id="recordModalTitle" class="font-black text-white text-[15px] sm:text-base truncate">記一鋪</h3>
+            <span id="recordWinnerSeatBadge" class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] font-bold shrink-0 leading-none">東</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="toggleWinnerPickerBtn" type="button" class="liquid-btn min-h-[34px] px-2.5 rounded-full text-amber-200 text-[12px] font-bold transition cursor-pointer whitespace-nowrap">換人</button>
+          <button id="closeRecordModalBtn" type="button" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-emerald-800/70 text-emerald-200 cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
 
-      <div class="p-3.5 sm:p-5 space-y-2.5 sm:space-y-4">
+      <div class="p-3 sm:p-4 space-y-2 sm:space-y-3">
         <div class="grid grid-cols-2 gap-1.5 bg-[#081713] p-1 rounded-xl border border-emerald-900/70">
-          <button id="modeNormalBtn" type="button" class="min-h-[38px] py-2 rounded-lg text-[13px] font-bold transition cursor-pointer">食糊計分</button>
-          <button id="modeFalseBtn" type="button" class="min-h-[38px] py-2 rounded-lg text-[13px] font-bold transition cursor-pointer">詐糊罰款</button>
+          <button id="modeNormalBtn" type="button" class="min-h-[38px] py-1.5 rounded-lg text-[13px] font-bold transition cursor-pointer">食糊計分</button>
+          <button id="modeFalseBtn" type="button" class="min-h-[38px] py-1.5 rounded-lg text-[13px] font-bold transition cursor-pointer">詐糊罰款</button>
         </div>
 
-        <div id="normalWinFields" class="space-y-2.5 sm:space-y-4">
-          <div>
-            <label class="block text-[13px] font-semibold text-emerald-300 mb-1.5 sm:mb-2">1. 邊個食糊？</label>
-            <div id="winnerChoices" class="grid grid-cols-2 gap-2"></div>
+        <div id="normalWinFields" class="space-y-2 sm:space-y-3">
+          <div id="winnerSection" class="hidden">
+            <label class="block text-[13px] font-semibold text-emerald-300 mb-1">邊個食糊？</label>
+            <div id="winnerChoices" class="grid grid-cols-2 gap-1.5"></div>
           </div>
 
           <div>
-            <label class="block text-[13px] font-semibold text-emerald-300 mb-1.5 sm:mb-2">2. 食糊方式</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button id="typeDiscardBtn" type="button" class="min-h-[40px] py-2 rounded-xl text-[13px] font-bold border transition cursor-pointer">出銃（全包）</button>
-              <button id="typeSelfBtn" type="button" class="min-h-[40px] py-2 rounded-xl text-[13px] font-bold border transition cursor-pointer">自摸（三家各付半）</button>
+            <label class="block text-[13px] font-semibold text-emerald-300 mb-1">食糊方式</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="typeDiscardBtn" type="button" class="min-h-[40px] py-1.5 rounded-xl text-[13px] font-bold border transition cursor-pointer">出銃（全包）</button>
+              <button id="typeSelfBtn" type="button" class="min-h-[40px] py-1.5 rounded-xl text-[13px] font-bold border transition cursor-pointer">自摸（三家各付半）</button>
             </div>
           </div>
 
           <div id="discarderSection">
-            <label class="block text-[13px] font-semibold text-emerald-300 mb-1.5 sm:mb-2">邊個出銃？</label>
-            <div id="discarderChoices" class="grid grid-cols-3 gap-2"></div>
+            <label class="block text-[13px] font-semibold text-emerald-300 mb-1">邊個出銃？</label>
+            <div id="discarderChoices" class="grid grid-cols-3 gap-1.5"></div>
           </div>
 
-          <div id="baoSection" class="hidden space-y-2">
-            <label class="flex items-center gap-2 text-[13px] text-emerald-200 cursor-pointer select-none min-h-[36px]">
+          <div id="baoSection" class="hidden space-y-1.5">
+            <label class="flex items-center gap-2 text-[13px] text-emerald-200 cursor-pointer select-none min-h-[38px]">
               <input id="baoCheckbox" type="checkbox" class="rounded accent-amber-400 w-5 h-5" />
               <span>有人<strong>包自摸</strong>（由一人獨付三家份額）</span>
             </label>
-            <div id="baoPlayerChoices" class="hidden grid grid-cols-3 gap-2"></div>
+            <div id="baoPlayerChoices" class="hidden grid grid-cols-3 gap-1.5"></div>
           </div>
 
           <div>
-            <label class="block text-[13px] font-semibold text-emerald-300 mb-1.5 sm:mb-2">3. 番數（3番起 · 10番封頂）</label>
-            <div id="fanChoices" class="grid grid-cols-4 gap-2"></div>
+            <label class="block text-[13px] font-semibold text-emerald-300 mb-1">番數（3番起 · 10番封頂）</label>
+            <div id="fanChoices" class="grid grid-cols-4 gap-1.5"></div>
           </div>
 
-          <label class="flex items-center justify-between bg-[#081713] border border-emerald-900/70 rounded-xl px-3.5 py-2 sm:py-2.5 text-[13px] text-emerald-200 cursor-pointer select-none min-h-[42px]">
+          <label class="flex items-center justify-between bg-[#081713] border border-emerald-900/70 rounded-xl px-3 py-1.5 text-[13px] text-emerald-200 cursor-pointer select-none min-h-[38px]">
             <span>入數後自動過莊（閒家食糊預設過莊）</span>
             <input id="advanceDealerCheckbox" type="checkbox" class="accent-amber-400 w-5 h-5" />
           </label>
         </div>
 
-        <div id="falseWinFields" class="hidden space-y-3 sm:space-y-4">
+        <div id="falseWinFields" class="hidden space-y-2.5 sm:space-y-3">
           <div>
-            <label class="block text-[13px] font-semibold text-rose-300 mb-2">邊個詐糊？</label>
-            <div id="falsePlayerChoices" class="grid grid-cols-2 gap-2"></div>
+            <label class="block text-[13px] font-semibold text-rose-300 mb-1.5">邊個詐糊？</label>
+            <div id="falsePlayerChoices" class="grid grid-cols-2 gap-1.5"></div>
           </div>
           <div>
-            <label class="block text-[13px] font-semibold text-rose-300 mb-2">賠俾其餘每家銀碼（HK$）</label>
-            <div class="grid grid-cols-4 gap-2 mb-2">
-              <button type="button" data-false-amt="32" class="false-amt-btn min-h-[40px] py-2 rounded-lg text-[13px] font-bold bg-emerald-950 border border-emerald-800 text-emerald-100 cursor-pointer">$32</button>
-              <button type="button" data-false-amt="64" class="false-amt-btn min-h-[40px] py-2 rounded-lg text-[13px] font-bold bg-emerald-950 border border-emerald-800 text-emerald-100 cursor-pointer">$64</button>
-              <button type="button" data-false-amt="128" class="false-amt-btn min-h-[40px] py-2 rounded-lg text-[13px] font-bold bg-emerald-950 border border-emerald-800 text-emerald-100 cursor-pointer">$128</button>
-              <input id="falseCustomAmt" type="number" min="1" max="10000" step="1" value="64" class="min-h-[40px] px-2 py-2 rounded-lg text-base sm:text-sm font-bold bg-[#081713] border border-emerald-700 text-white text-center focus:outline-none focus:border-amber-400" />
+            <label class="block text-[13px] font-semibold text-rose-300 mb-1.5">賠俾其餘每家銀碼（HK$）</label>
+            <div class="grid grid-cols-4 gap-1.5 mb-1.5">
+              <button type="button" data-false-amt="32" class="false-amt-btn min-h-[40px] py-1.5 rounded-lg text-[13px] font-bold bg-emerald-950 border border-emerald-800 text-emerald-100 cursor-pointer">$32</button>
+              <button type="button" data-false-amt="64" class="false-amt-btn min-h-[40px] py-1.5 rounded-lg text-[13px] font-bold bg-emerald-950 border border-emerald-800 text-emerald-100 cursor-pointer">$64</button>
+              <button type="button" data-false-amt="128" class="false-amt-btn min-h-[40px] py-1.5 rounded-lg text-[13px] font-bold bg-emerald-950 border border-emerald-800 text-emerald-100 cursor-pointer">$128</button>
+              <input id="falseCustomAmt" type="number" min="1" max="10000" step="1" value="64" class="min-h-[40px] px-2 py-1.5 rounded-lg text-base sm:text-sm font-bold bg-[#081713] border border-emerald-700 text-white text-center focus:outline-none focus:border-amber-400" />
             </div>
             <p class="text-[12px] text-emerald-300/75">詐糊者會分別賠以上銀碼俾另外三家（總付 3 倍）。</p>
           </div>
         </div>
 
-        <div class="bg-[#081713] border border-emerald-800/80 rounded-2xl p-2.5 sm:p-3.5">
-          <div class="text-[12px] font-semibold text-emerald-300/85 mb-1.5">銀碼變動預覽</div>
-          <div id="deltaPreview" class="grid grid-cols-4 gap-2 text-center"></div>
+        <div class="bg-[#081713] border border-emerald-800/80 rounded-xl p-1.5 sm:p-2.5">
+          <div id="deltaPreview" class="grid grid-cols-4 gap-1.5 text-center"></div>
         </div>
 
-        <button id="confirmRecordBtn" type="button" class="w-full min-h-[48px] py-3 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-950 font-black text-[15px] shadow-lg transition cursor-pointer">
+        <button id="confirmRecordBtn" type="button" class="w-full min-h-[46px] py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-950 font-black text-[15px] shadow-lg transition cursor-pointer">
           確認入數
         </button>
       </div>
@@ -981,6 +996,7 @@
       falsePlayerId: 0,
       falseAmountPerPlayer: 64
     };
+    let recordWinnerPickerOpen = false;
 
     function getShareRoomUrl(roomCode) {
       const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
@@ -1547,26 +1563,30 @@
         const isDealer = idx === state.dealerIndex;
         const balColor = bal > 0 ? 'text-emerald-300' : bal < 0 ? 'text-rose-400' : 'text-slate-200';
         const cardClass = isDealer ? 'liquid-card-dealer' : 'liquid-card';
+        const openTag = isHost
+          ? `<button type="button" data-win-player="${idx}" class="seat-win-btn ${cardClass} appearance-none relative h-full w-full min-h-0 rounded-[18px] sm:rounded-[24px] px-1.5 py-1.5 sm:p-3 flex flex-col items-center justify-between text-center transition duration-200 cursor-pointer active:scale-[0.96] hover:border-amber-300/70 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 group" title="直接撳入「${escapeHtml(p.name)}」食糊資料">`
+          : `<div class="${cardClass} relative h-full w-full min-h-0 rounded-[18px] sm:rounded-[24px] px-1.5 py-1.5 sm:p-3 flex flex-col items-center justify-between text-center transition duration-200">`;
+        const closeTag = isHost ? `</button>` : `</div>`;
         slot.innerHTML = `
-          <div class="${cardClass} relative h-full w-full min-h-0 rounded-[18px] sm:rounded-[24px] px-1.5 py-1.5 sm:p-3 flex flex-col items-center justify-between text-center transition duration-200">
+          ${openTag}
             <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-white/15 border border-white/20 text-[11px] font-bold text-white/90 leading-none">${p.seat}</span>
             ${isDealer ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-amber-400 text-emerald-950 font-black text-[11px] leading-none shadow">莊</span>' : ''}
-            <button type="button" data-pick-char="${idx}" class="pick-char-btn relative shrink-0 group mt-0.5 ${isHost ? 'cursor-pointer' : 'cursor-default'}" title="${isHost ? '點擊更換動漫角色' : ch.name}">
+            <div class="relative shrink-0 mt-0.5">
               <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-10 h-10 sm:w-14 sm:h-14 rounded-2xl object-cover ring-2 ${isDealer ? 'ring-amber-300/90' : 'ring-white/30'} shadow-lg group-hover:scale-105 transition" />
-            </button>
+            </div>
             <div class="w-full min-w-0 px-0.5">
               <div class="font-bold text-white text-[13px] sm:text-base leading-tight truncate">${escapeHtml(p.name)}</div>
               <div class="hidden sm:block text-[11px] text-amber-200/80 font-medium leading-tight truncate mt-0.5">${escapeHtml(ch.name)}</div>
             </div>
             <div class="text-[19px] sm:text-3xl font-black tracking-tight tabular-nums whitespace-nowrap leading-none ${balColor}">${formatMoney(bal)}</div>
-          </div>
+          ${closeTag}
         `;
       });
 
       // Recent Feed (1 compact 13px row on mobile, up to 2 on sm+)
       const recentEl = document.getElementById('recentFeed');
       if (state.rounds.length === 0) {
-        recentEl.innerHTML = `<div class="text-center py-1 text-[13px] text-emerald-200/75">未有紀錄，撳「記一鋪」開始計數</div>`;
+        recentEl.innerHTML = `<div class="text-center py-1 text-[13px] text-emerald-200/75">${isHost ? '直接撳食糊嗰位玩家，或撳「記一鋪」入數' : '未有紀錄，等待房主開局入數'}</div>`;
       } else {
         recentEl.innerHTML = [...state.rounds].reverse().slice(0, 2).map((r, idx) => renderRecentMiniRow(r, idx === 1)).join('');
       }
@@ -1922,8 +1942,37 @@
     // ==============================
     function renderRecordModal() {
       const isNormal = formState.mode === 'normal';
-      document.getElementById('modeNormalBtn').className = `min-h-[38px] py-2 rounded-lg text-[13px] font-bold transition cursor-pointer ${isNormal ? 'bg-amber-400 text-emerald-950' : 'text-emerald-300 hover:text-white'}`;
-      document.getElementById('modeFalseBtn').className = `min-h-[38px] py-2 rounded-lg text-[13px] font-bold transition cursor-pointer ${!isNormal ? 'bg-rose-500 text-white' : 'text-emerald-300 hover:text-white'}`;
+      const activeIdx = isNormal ? formState.winnerId : formState.falsePlayerId;
+      const activePlayer = state.players[activeIdx] || state.players[0];
+      const activeChar = getPlayerChar(activePlayer);
+      const avatarEl = document.getElementById('recordWinnerAvatar');
+      if (avatarEl) {
+        avatarEl.src = activeChar.img;
+        avatarEl.alt = activeChar.name;
+      }
+      const titleEl = document.getElementById('recordModalTitle');
+      if (titleEl) {
+        titleEl.textContent = `${activePlayer.name} ${isNormal ? '食糊' : '詐糊'}`;
+      }
+      const seatBadgeEl = document.getElementById('recordWinnerSeatBadge');
+      if (seatBadgeEl) {
+        seatBadgeEl.textContent = `${activePlayer.seat}${activeIdx === state.dealerIndex ? '·莊' : ''}`;
+        seatBadgeEl.className = `px-1.5 py-0.5 rounded border text-[11px] font-bold shrink-0 leading-none ${
+          isNormal ? 'bg-amber-400/20 border-amber-300/40 text-amber-200' : 'bg-rose-500/25 border-rose-400/40 text-rose-200'
+        }`;
+      }
+      const togglePickerBtn = document.getElementById('toggleWinnerPickerBtn');
+      if (togglePickerBtn) {
+        togglePickerBtn.classList.toggle('hidden', !isNormal);
+        togglePickerBtn.textContent = recordWinnerPickerOpen ? '收起' : '換人';
+      }
+      const winnerSection = document.getElementById('winnerSection');
+      if (winnerSection) {
+        winnerSection.classList.toggle('hidden', !recordWinnerPickerOpen);
+      }
+
+      document.getElementById('modeNormalBtn').className = `min-h-[38px] py-1.5 rounded-lg text-[13px] font-bold transition cursor-pointer ${isNormal ? 'bg-amber-400 text-emerald-950' : 'text-emerald-300 hover:text-white'}`;
+      document.getElementById('modeFalseBtn').className = `min-h-[38px] py-1.5 rounded-lg text-[13px] font-bold transition cursor-pointer ${!isNormal ? 'bg-rose-500 text-white' : 'text-emerald-300 hover:text-white'}`;
       document.getElementById('normalWinFields').classList.toggle('hidden', !isNormal);
       document.getElementById('falseWinFields').classList.toggle('hidden', isNormal);
 
@@ -1933,16 +1982,16 @@
 
         document.getElementById('winnerChoices').innerHTML = state.players.map((p, idx) => {
           const active = idx === formState.winnerId;
-          return `<button type="button" data-winner="${idx}" class="winner-btn min-h-[42px] py-2 px-2.5 rounded-xl text-[13px] font-bold border transition cursor-pointer flex items-center justify-between gap-2 ${
+          return `<button type="button" data-winner="${idx}" class="winner-btn min-h-[40px] py-1.5 px-2.5 rounded-xl text-[13px] font-bold border transition cursor-pointer flex items-center justify-between gap-1.5 ${
             active ? 'bg-amber-400 text-emerald-950 border-amber-300' : 'bg-[#081713] text-emerald-100 border-emerald-800 hover:border-emerald-600'
-          }"><div class="flex items-center gap-2 min-w-0"><img src="${getPlayerChar(p).img}" alt="" class="w-6 h-6 rounded-full object-cover shrink-0" /><span class="truncate">${escapeHtml(p.name)}</span></div><span class="text-[11px] opacity-80 shrink-0">${p.seat}${idx === state.dealerIndex ? '·莊' : ''}</span></button>`;
+          }"><div class="flex items-center gap-1.5 min-w-0"><img src="${getPlayerChar(p).img}" alt="" class="w-5 h-5 rounded-full object-cover shrink-0" /><span class="truncate">${escapeHtml(p.name)}</span></div><span class="text-[11px] opacity-80 shrink-0">${p.seat}${idx === state.dealerIndex ? '·莊' : ''}</span></button>`;
         }).join('');
 
         const isDiscard = formState.winType === 'discard';
-        document.getElementById('typeDiscardBtn').className = `min-h-[40px] py-2 rounded-xl text-[13px] font-bold border transition cursor-pointer ${
+        document.getElementById('typeDiscardBtn').className = `min-h-[40px] py-1.5 rounded-xl text-[13px] font-bold border transition cursor-pointer ${
           isDiscard ? 'bg-rose-500/25 text-rose-200 border-rose-400' : 'bg-[#081713] text-emerald-200 border-emerald-800'
         }`;
-        document.getElementById('typeSelfBtn').className = `min-h-[40px] py-2 rounded-xl text-[13px] font-bold border transition cursor-pointer ${
+        document.getElementById('typeSelfBtn').className = `min-h-[40px] py-1.5 rounded-xl text-[13px] font-bold border transition cursor-pointer ${
           !isDiscard ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400' : 'bg-[#081713] text-emerald-200 border-emerald-800'
         }`;
         document.getElementById('discarderSection').classList.toggle('hidden', !isDiscard);
@@ -1951,7 +2000,7 @@
         const others = state.players.filter(p => p.id !== formState.winnerId);
         document.getElementById('discarderChoices').innerHTML = others.map(p => {
           const active = p.id === formState.discarderId;
-          return `<button type="button" data-discarder="${p.id}" class="discarder-btn min-h-[40px] py-2 px-2 rounded-xl text-[13px] font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 truncate ${
+          return `<button type="button" data-discarder="${p.id}" class="discarder-btn min-h-[40px] py-1.5 px-2 rounded-xl text-[13px] font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 truncate ${
             active ? 'bg-rose-500 text-white border-rose-400' : 'bg-[#081713] text-emerald-100 border-emerald-800 hover:border-rose-500/60'
           }"><img src="${getPlayerChar(p).img}" alt="" class="w-5 h-5 rounded-full object-cover shrink-0" /><span class="truncate">${escapeHtml(p.name)}</span></button>`;
         }).join('');
@@ -1961,7 +2010,7 @@
         baoList.classList.toggle('hidden', !formState.baoEnabled);
         baoList.innerHTML = others.map(p => {
           const active = p.id === formState.baoPlayerId;
-          return `<button type="button" data-bao="${p.id}" class="bao-btn min-h-[40px] py-2 px-2 rounded-xl text-[13px] font-bold border transition cursor-pointer truncate ${
+          return `<button type="button" data-bao="${p.id}" class="bao-btn min-h-[40px] py-1.5 px-2 rounded-xl text-[13px] font-bold border transition cursor-pointer truncate ${
             active ? 'bg-rose-500 text-white border-rose-400' : 'bg-[#081713] text-emerald-100 border-emerald-800'
           }">${escapeHtml(p.name)}</button>`;
         }).join('');
@@ -1970,7 +2019,7 @@
           const f = Number(fan);
           const active = f === formState.fan;
           const displayAmt = isDiscard ? `$${amt}` : `$${amt / 2}×3`;
-          return `<button type="button" data-fan="${f}" class="fan-btn min-h-[44px] py-1.5 px-1 rounded-xl border transition cursor-pointer flex flex-col items-center justify-center ${
+          return `<button type="button" data-fan="${f}" class="fan-btn min-h-[42px] py-1 px-1 rounded-xl border transition cursor-pointer flex flex-col items-center justify-center ${
             active ? 'bg-amber-400 text-emerald-950 border-amber-300 font-extrabold' : 'bg-[#081713] text-emerald-100 border-emerald-800 hover:border-amber-400/60'
           }"><span class="text-[13px] font-bold leading-tight">${f}番</span><span class="text-[11px] opacity-85 leading-tight">${displayAmt}</span></button>`;
         }).join('');
@@ -1979,7 +2028,7 @@
       } else {
         document.getElementById('falsePlayerChoices').innerHTML = state.players.map((p, idx) => {
           const active = idx === formState.falsePlayerId;
-          return `<button type="button" data-false-player="${idx}" class="false-player-btn min-h-[42px] py-2 px-3 rounded-xl text-[13px] font-bold border transition cursor-pointer ${
+          return `<button type="button" data-false-player="${idx}" class="false-player-btn min-h-[40px] py-1.5 px-3 rounded-xl text-[13px] font-bold border transition cursor-pointer ${
             active ? 'bg-rose-500 text-white border-rose-400' : 'bg-[#081713] text-emerald-100 border-emerald-800'
           }">${escapeHtml(p.name)}</button>`;
         }).join('');
@@ -1987,7 +2036,7 @@
         document.querySelectorAll('.false-amt-btn').forEach(btn => {
           const v = Number(btn.getAttribute('data-false-amt'));
           const active = v === Number(formState.falseAmountPerPlayer);
-          btn.className = `false-amt-btn min-h-[40px] py-2 rounded-lg text-[13px] font-bold border cursor-pointer ${
+          btn.className = `false-amt-btn min-h-[40px] py-1.5 rounded-lg text-[13px] font-bold border cursor-pointer ${
             active ? 'bg-rose-500 text-white border-rose-400' : 'bg-emerald-950 border-emerald-800 text-emerald-100'
           }`;
         });
@@ -1998,12 +2047,42 @@
         const d = deltas[i];
         const cls = d > 0 ? 'text-emerald-300' : d < 0 ? 'text-rose-400' : 'text-slate-500';
         return `
-          <div class="bg-[#0e241d] rounded-xl p-1.5 sm:p-2">
-            <div class="text-[11px] text-emerald-200/80 truncate">${escapeHtml(p.name)}</div>
-            <div class="text-xs sm:text-sm font-black mt-0.5 ${cls}">${formatMoney(d)}</div>
+          <div class="bg-[#0e241d] rounded-lg p-1.5">
+            <div class="text-[11px] text-emerald-200/80 truncate leading-tight">${escapeHtml(p.name)}</div>
+            <div class="text-[13px] font-black mt-0.5 tabular-nums leading-tight ${cls}">${formatMoney(d)}</div>
           </div>
         `;
       }).join('');
+    }
+
+    function openRecordModal(preselectedPlayerIdx = null) {
+      if (!isRealHost || state.role !== 'host') return;
+      const hasPreselected = typeof preselectedPlayerIdx === 'number' && preselectedPlayerIdx >= 0 && preselectedPlayerIdx < 4;
+      const winnerId = hasPreselected ? preselectedPlayerIdx : state.dealerIndex;
+      const defaultOther = (winnerId + 1) % 4;
+      formState = {
+        mode: 'normal',
+        winnerId,
+        winType: 'discard',
+        discarderId: defaultOther,
+        baoEnabled: false,
+        baoPlayerId: defaultOther,
+        fan: 3,
+        advanceDealer: winnerId !== state.dealerIndex,
+        falsePlayerId: winnerId,
+        falseAmountPerPlayer: 64
+      };
+      recordWinnerPickerOpen = !hasPreselected;
+      renderRecordModal();
+      const modal = document.getElementById('recordModal');
+      const card = document.getElementById('recordModalCard');
+      modal.classList.remove('hidden');
+      if (card) {
+        card.classList.remove('popup-enter');
+        void card.offsetWidth;
+        card.classList.add('popup-enter');
+      }
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderSetupPlayersList() {
@@ -2309,11 +2388,11 @@
       showToast('已載入 6 鋪示範戰局，去「數據統計」睇圖表！');
     });
 
-    // Click avatar directly on board to change character
+    // Click winning player directly on Cross Table to open floating win popup
     document.getElementById('playersGrid').addEventListener('click', (e) => {
-      const btn = e.target.closest('.pick-char-btn');
+      const btn = e.target.closest('.seat-win-btn');
       if (!btn || !isRealHost || state.role !== 'host') return;
-      openCharPicker(Number(btn.getAttribute('data-pick-char')));
+      openRecordModal(Number(btn.getAttribute('data-win-player')));
     });
 
     // Character Picker Modal events
@@ -2404,24 +2483,21 @@
     });
 
     // Record Modal
-    document.getElementById('openRecordBtn').addEventListener('click', () => {
-      if (!isRealHost || state.role !== 'host') return;
-      formState = {
-        mode: 'normal',
-        winnerId: state.dealerIndex,
-        winType: 'discard',
-        discarderId: (state.dealerIndex + 1) % 4,
-        baoEnabled: false,
-        baoPlayerId: (state.dealerIndex + 1) % 4,
-        fan: 3,
-        advanceDealer: false,
-        falsePlayerId: 0,
-        falseAmountPerPlayer: 64
-      };
-      renderRecordModal();
-      document.getElementById('recordModal').classList.remove('hidden');
-    });
+    document.getElementById('openRecordBtn').addEventListener('click', () => openRecordModal(null));
     document.getElementById('closeRecordModalBtn').addEventListener('click', () => document.getElementById('recordModal').classList.add('hidden'));
+    document.getElementById('recordModal').addEventListener('click', (e) => {
+      if (e.target.id === 'recordModal') document.getElementById('recordModal').classList.add('hidden');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('recordModal');
+        if (modal && !modal.classList.contains('hidden')) modal.classList.add('hidden');
+      }
+    });
+    document.getElementById('toggleWinnerPickerBtn').addEventListener('click', () => {
+      recordWinnerPickerOpen = !recordWinnerPickerOpen;
+      renderRecordModal();
+    });
     document.getElementById('modeNormalBtn').addEventListener('click', () => { formState.mode = 'normal'; renderRecordModal(); });
     document.getElementById('modeFalseBtn').addEventListener('click', () => { formState.mode = 'false'; renderRecordModal(); });
     document.getElementById('typeDiscardBtn').addEventListener('click', () => { formState.winType = 'discard'; renderRecordModal(); });
@@ -2433,7 +2509,9 @@
       const btn = e.target.closest('.winner-btn');
       if (!btn) return;
       formState.winnerId = Number(btn.getAttribute('data-winner'));
+      formState.falsePlayerId = formState.winnerId;
       formState.advanceDealer = formState.winnerId !== state.dealerIndex;
+      recordWinnerPickerOpen = false;
       renderRecordModal();
     });
     document.getElementById('discarderChoices').addEventListener('click', (e) => {
