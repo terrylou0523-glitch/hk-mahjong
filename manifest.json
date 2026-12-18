@@ -1,0 +1,8 @@
+{
+  "name": "港式麻雀計數機 · 動漫主題版",
+  "short_name": "麻雀計數機",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07120f",
+  "theme_color": "#07120f"
+}

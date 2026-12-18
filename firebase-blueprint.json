@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "Player": {
+      "title": "Player",
+      "description": "One of the 4 mahjong players seated at East/South/West/North.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Zero-based seat index (0-3)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Player display name.",
+          "maxLength": 30
+        },
+        "seat": {
+          "type": "string",
+          "description": "Mahjong wind seat label (東, 南, 西, 北)."
+        },
+        "charId": {
+          "type": "string",
+          "description": "Embedded anime character avatar ID.",
+          "maxLength": 24
+        }
+      },
+      "required": ["id", "name", "seat", "charId"]
+    },
+    "PrevMeta": {
+      "title": "PrevMeta",
+      "description": "Dealer and wind state snapshot before a hand for undo support.",
+      "type": "object",
+      "properties": {
+        "dealerIndex": { "type": "integer" },
+        "windIndex": { "type": "integer" },
+        "roundInWind": { "type": "integer" },
+        "dealerStreak": { "type": "integer" }
+      },
+      "required": ["dealerIndex", "windIndex", "roundInWind", "dealerStreak"]
+    },
+    "MahjongRound": {
+      "title": "MahjongRound",
+      "description": "A recorded Hong Kong Mahjong hand stored as an individual subcollection document under /rooms/{roomId}/rounds/{roundId}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "seq": { "type": "integer", "description": "Monotonically increasing hand sequence number (1..10000)." },
+        "windLabel": { "type": "string", "maxLength": 6 },
+        "mode": { "type": "string" },
+        "winnerId": { "type": "integer" },
+        "winType": { "type": "string" },
+        "discarderId": { "type": "integer" },
+        "baoEnabled": { "type": "boolean" },
+        "baoPlayerId": { "type": "integer" },
+        "fan": { "type": "integer" },
+        "falsePlayerId": { "type": "integer" },
+        "falseAmountPerPlayer": { "type": "integer" },
+        "deltas": {
+          "type": "array",
+          "items": { "type": "integer" }
+        },
+        "prevMeta": { "$ref": "#/entities/PrevMeta" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp when the hand was recorded."
+        }
+      },
+      "required": [
+        "id", "seq", "windLabel", "mode", "winnerId", "winType",
+        "discarderId", "baoEnabled", "baoPlayerId", "fan",
+        "falsePlayerId", "falseAmountPerPlayer", "deltas", "prevMeta", "createdAt"
+      ]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Publicly readable (by exact room code) mahjong scorekeeping room with SHA-256 host lock.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "description": "Room ID matching ^MJ-[A-Z0-9]{6,12}$.",
+          "maxLength": 15,
+          "pattern": "^MJ-[A-Z0-9]{6,12}$"
+        },
+        "hostKeyHash": {
+          "type": "string",
+          "description": "Lowercase SHA-256 hex digest of the private hostKey (never stores plaintext).",
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "players": {
+          "type": "array",
+          "description": "Exactly 4 players.",
+          "items": { "$ref": "#/entities/Player" }
+        },
+        "dealerIndex": { "type": "integer" },
+        "windIndex": { "type": "integer" },
+        "roundInWind": { "type": "integer" },
+        "dealerStreak": { "type": "integer" },
+        "rev": {
+          "type": "integer",
+          "description": "Strictly monotonic revision number starting at 1."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of last update."
+        }
+      },
+      "required": [
+        "roomCode", "hostKeyHash", "players", "dealerIndex",
+        "windIndex", "roundInWind", "dealerStreak", "rev", "updatedAt"
+      ]
+    },
+    "RoomProof": {
+      "title": "RoomProof",
+      "description": "Write-only one-time cryptographic commit proof pairing a hostKey with a room revision.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "maxLength": 15,
+          "pattern": "^MJ-[A-Z0-9]{6,12}$"
+        },
+        "rev": { "type": "integer" },
+        "hostKey": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "rev", "hostKey", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/rooms/{roomId}": {
+      "schema": "Room",
+      "description": "Live mahjong room state readable by exact room code and writable only by the matching hostKey holder."
+    },
+    "/rooms/{roomId}/rounds/{roundId}": {
+      "schema": "MahjongRound",
+      "description": "Individual recorded mahjong hands belonging to a room, individually validated on create and host-locked on delete."
+    },
+    "/room_proofs/{proofId}": {
+      "schema": "RoomProof",
+      "description": "Non-readable one-time commit proofs used in atomic batches to verify SHA-256(hostKey) == hostKeyHash without leaking hostKey."
+    }
+  }
+}

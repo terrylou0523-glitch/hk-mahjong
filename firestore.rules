@@ -1,0 +1,176 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection rooms (ID: ^MJ-[A-Z0-9]{6,12}$) -> fields: roomCode (string, immutable), hostKeyHash (string 64-char sha256 hex, immutable), players (list[4] of Player map), dealerIndex (int 0..3), windIndex (int 0..3), roundInWind (int 1..4), dealerStreak (int 0..100), rev (int 1..10000), updatedAt (timestamp == request.time)
+// - Subcollection rooms/{roomId}/rounds/{roundId} (ID: ^[a-zA-Z0-9_-]{1,64}$) -> fields: id (string == roundId), seq (int 1..10000), windLabel (string 2..6), mode ('normal'|'false'), winnerId (int 0..3), winType ('discard'|'self'), discarderId (int 0..3), baoEnabled (bool), baoPlayerId (int 0..3), fan (int 3..10), falsePlayerId (int 0..3), falseAmountPerPlayer (int 1..10000), deltas (list[4] of bounded zero-sum ints), prevMeta (map), createdAt (timestamp == request.time)
+// - Collection room_proofs (ID: {roomId}_{rev}) -> fields: roomId (string), rev (int 1..10000), hostKey (string 16..128), createdAt (timestamp == request.time)
+// Access Matrix:
+// - rooms -> get: public by exact valid roomId (read-only spectating without login); list: denied; create: anyone supplying matching one-time proof {roomId}_1 whose SHA-256 equals hostKeyHash (rev == 1); update: only atomic batch with new one-time proof {roomId}_{rev} whose SHA-256(hostKey) == resource.data.hostKeyHash and rev == resource.data.rev + 1 (roomCode & hostKeyHash immutable); delete: denied
+// - rooms/{roomId}/rounds -> get/list: public by exact valid roomId; create/delete: only inside atomic batch advancing rooms/{roomId} rev with matching room_proofs/{roomId}_{rev} SHA-256(hostKey) == hostKeyHash; update: denied
+// - room_proofs -> read/update/delete: denied (zero secret leakage, no replay); create: only inside an atomic batch pairing a valid rooms/{roomId} create/update at exact matching rev and SHA-256(hostKey) == hostKeyHash
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidRoomId(roomId) {
+      return roomId is string && roomId.matches("^MJ-[A-Z0-9]{6,12}$");
+    }
+
+    function isValidRoundId(roundId) {
+      return roundId is string && roundId.matches("^[a-zA-Z0-9_-]{1,64}$");
+    }
+
+    function sha256HexLower(secret) {
+      return hashing.sha256(secret).toHexString().lower();
+    }
+
+    function isValidPlayer(p, expectedId) {
+      return p is map
+        && p.keys().hasAll(['id', 'name', 'seat', 'charId'])
+        && p.keys().hasOnly(['id', 'name', 'seat', 'charId'])
+        && p.id is int && p.id == expectedId
+        && p.name is string && p.name.size() >= 1 && p.name.size() <= 30
+        && p.seat is string && p.seat in ['東', '南', '西', '北']
+        && p.charId is string && p.charId.size() >= 1 && p.charId.size() <= 24;
+    }
+
+    function isValidPrevMeta(meta) {
+      return meta is map
+        && meta.keys().hasAll(['dealerIndex', 'windIndex', 'roundInWind', 'dealerStreak'])
+        && meta.keys().hasOnly(['dealerIndex', 'windIndex', 'roundInWind', 'dealerStreak'])
+        && meta.dealerIndex is int && meta.dealerIndex >= 0 && meta.dealerIndex <= 3
+        && meta.windIndex is int && meta.windIndex >= 0 && meta.windIndex <= 3
+        && meta.roundInWind is int && meta.roundInWind >= 1 && meta.roundInWind <= 4
+        && meta.dealerStreak is int && meta.dealerStreak >= 0 && meta.dealerStreak <= 100;
+    }
+
+    function isValidRound(r, roundId) {
+      return isValidRoundId(roundId)
+        && hasRequiredFields(['id', 'seq', 'windLabel', 'mode', 'winnerId', 'winType', 'discarderId', 'baoEnabled', 'baoPlayerId', 'fan', 'falsePlayerId', 'falseAmountPerPlayer', 'deltas', 'prevMeta', 'createdAt'])
+        && hasOnlyAllowedFields(['id', 'seq', 'windLabel', 'mode', 'winnerId', 'winType', 'discarderId', 'baoEnabled', 'baoPlayerId', 'fan', 'falsePlayerId', 'falseAmountPerPlayer', 'deltas', 'prevMeta', 'createdAt'])
+        && r.id is string && r.id == roundId
+        && r.seq is int && r.seq >= 1 && r.seq <= 10000
+        && r.windLabel is string && r.windLabel.size() >= 2 && r.windLabel.size() <= 6
+        && r.mode is string && r.mode in ['normal', 'false']
+        && r.winnerId is int && r.winnerId >= 0 && r.winnerId <= 3
+        && r.winType is string && r.winType in ['discard', 'self']
+        && r.discarderId is int && r.discarderId >= 0 && r.discarderId <= 3
+        && r.baoEnabled is bool
+        && r.baoPlayerId is int && r.baoPlayerId >= 0 && r.baoPlayerId <= 3
+        && r.fan is int && r.fan >= 3 && r.fan <= 10
+        && r.falsePlayerId is int && r.falsePlayerId >= 0 && r.falsePlayerId <= 3
+        && r.falseAmountPerPlayer is int && r.falseAmountPerPlayer >= 1 && r.falseAmountPerPlayer <= 10000
+        && r.deltas is list && r.deltas.size() == 4
+        && r.deltas[0] is int && r.deltas[0] >= -30000 && r.deltas[0] <= 30000
+        && r.deltas[1] is int && r.deltas[1] >= -30000 && r.deltas[1] <= 30000
+        && r.deltas[2] is int && r.deltas[2] >= -30000 && r.deltas[2] <= 30000
+        && r.deltas[3] is int && r.deltas[3] >= -30000 && r.deltas[3] <= 30000
+        && r.deltas[0] + r.deltas[1] + r.deltas[2] + r.deltas[3] == 0
+        && (r.mode != 'normal' || r.winType != 'discard' || r.winnerId != r.discarderId)
+        && (r.mode != 'normal' || r.winType != 'self' || !r.baoEnabled || r.winnerId != r.baoPlayerId)
+        && isValidPrevMeta(r.prevMeta)
+        && r.createdAt is timestamp && r.createdAt == request.time;
+    }
+
+    function isValidRoom(data, roomId) {
+      return isValidRoomId(roomId)
+        && hasRequiredFields(['roomCode', 'hostKeyHash', 'players', 'dealerIndex', 'windIndex', 'roundInWind', 'dealerStreak', 'rev', 'updatedAt'])
+        && hasOnlyAllowedFields(['roomCode', 'hostKeyHash', 'players', 'dealerIndex', 'windIndex', 'roundInWind', 'dealerStreak', 'rev', 'updatedAt'])
+        && data.roomCode is string && data.roomCode == roomId
+        && data.hostKeyHash is string && data.hostKeyHash.matches("^[0-9a-f]{64}$")
+        && data.players is list && data.players.size() == 4
+        && isValidPlayer(data.players[0], 0)
+        && isValidPlayer(data.players[1], 1)
+        && isValidPlayer(data.players[2], 2)
+        && isValidPlayer(data.players[3], 3)
+        && data.dealerIndex is int && data.dealerIndex >= 0 && data.dealerIndex <= 3
+        && data.windIndex is int && data.windIndex >= 0 && data.windIndex <= 3
+        && data.roundInWind is int && data.roundInWind >= 1 && data.roundInWind <= 4
+        && data.dealerStreak is int && data.dealerStreak >= 0 && data.dealerStreak <= 100
+        && data.rev is int && data.rev >= 1 && data.rev <= 10000
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidProof(data, proofId) {
+      return hasRequiredFields(['roomId', 'rev', 'hostKey', 'createdAt'])
+        && hasOnlyAllowedFields(['roomId', 'rev', 'hostKey', 'createdAt'])
+        && isValidRoomId(data.roomId)
+        && data.rev is int && data.rev >= 1 && data.rev <= 10000
+        && proofId == data.roomId + '_' + string(data.rev)
+        && data.hostKey is string && data.hostKey.size() >= 16 && data.hostKey.size() <= 128
+        && data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function verifyBatchProofForNextRev(roomId, prevRoomData, nextRoomData) {
+      return nextRoomData.get('rev', -1) is int
+        && prevRoomData.get('rev', -2) is int
+        && nextRoomData.get('rev', -1) == prevRoomData.get('rev', -2) + 1
+        && !exists(/databases/$(database)/documents/room_proofs/$(roomId + '_' + string(nextRoomData.get('rev', -1))))
+        && existsAfter(/databases/$(database)/documents/room_proofs/$(roomId + '_' + string(nextRoomData.get('rev', -1))))
+        && sha256HexLower(getAfter(/databases/$(database)/documents/room_proofs/$(roomId + '_' + string(nextRoomData.get('rev', -1)))).data.get('hostKey', '')) == prevRoomData.get('hostKeyHash', '');
+    }
+
+    function hasValidHostBatchProof(roomId) {
+      return exists(/databases/$(database)/documents/rooms/$(roomId))
+        && existsAfter(/databases/$(database)/documents/rooms/$(roomId))
+        && verifyBatchProofForNextRev(
+             roomId,
+             get(/databases/$(database)/documents/rooms/$(roomId)).data,
+             getAfter(/databases/$(database)/documents/rooms/$(roomId)).data
+           );
+    }
+
+    match /rooms/{roomId} {
+      allow get: if isValidRoomId(roomId);
+      allow list: if false;
+      allow delete: if false;
+
+      allow create: if isValidRoom(request.resource.data, roomId)
+        && request.resource.data.rev == 1
+        && !exists(/databases/$(database)/documents/room_proofs/$(roomId + '_1'))
+        && existsAfter(/databases/$(database)/documents/room_proofs/$(roomId + '_1'))
+        && sha256HexLower(getAfter(/databases/$(database)/documents/room_proofs/$(roomId + '_1')).data.get('hostKey', '')) == request.resource.data.hostKeyHash;
+
+      allow update: if isValidRoom(request.resource.data, roomId)
+        && areImmutableFieldsUnchanged(['roomCode', 'hostKeyHash'])
+        && request.resource.data.rev == resource.data.rev + 1
+        && !exists(/databases/$(database)/documents/room_proofs/$(roomId + '_' + string(request.resource.data.rev)))
+        && existsAfter(/databases/$(database)/documents/room_proofs/$(roomId + '_' + string(request.resource.data.rev)))
+        && sha256HexLower(getAfter(/databases/$(database)/documents/room_proofs/$(roomId + '_' + string(request.resource.data.rev))).data.get('hostKey', '')) == resource.data.hostKeyHash;
+
+      match /rounds/{roundId} {
+        allow get, list: if isValidRoomId(roomId);
+        allow create: if isValidRoomId(roomId)
+          && isValidRound(request.resource.data, roundId)
+          && hasValidHostBatchProof(roomId);
+        allow update: if false;
+        allow delete: if isValidRoomId(roomId) && hasValidHostBatchProof(roomId);
+      }
+    }
+
+    match /room_proofs/{proofId} {
+      allow read: if false;
+      allow update, delete: if false;
+
+      allow create: if isValidProof(request.resource.data, proofId)
+        && existsAfter(/databases/$(database)/documents/rooms/$(request.resource.data.roomId))
+        && getAfter(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)).data.get('rev', -1) == request.resource.data.rev
+        && sha256HexLower(request.resource.data.hostKey) == getAfter(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)).data.get('hostKeyHash', '');
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
