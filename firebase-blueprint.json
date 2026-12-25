@@ -2,51 +2,68 @@
   "entities": {
     "Player": {
       "title": "Player",
-      "description": "One of the 4 mahjong players seated at East/South/West/North.",
+      "description": "One of 4 to 8 registered mahjong players (4 seated at 東/南/西/北, remaining on bench as 後備).",
       "type": "object",
       "properties": {
         "id": {
           "type": "integer",
-          "description": "Zero-based seat index (0-3)."
+          "description": "Zero-based immutable player index (0..7)."
         },
         "name": {
           "type": "string",
-          "description": "Player display name.",
+          "description": "Single-line trimmed non-empty player display name (1..30 Unicode code points, rejecting ASCII control, zero-width, line-separator, invisible filler, and BiDi override/isolate chars).",
           "maxLength": 30
         },
         "seat": {
           "type": "string",
-          "description": "Mahjong wind seat label (東, 南, 西, 北)."
+          "description": "Current wind seat label matching room seatPlayerIds (東, 南, 西, 北, or 後備)."
         },
         "charId": {
           "type": "string",
-          "description": "Embedded anime character avatar ID.",
-          "maxLength": 24
+          "description": "Embedded anime character avatar ID (^char_([0-4][0-9]|5[01])$).",
+          "maxLength": 24,
+          "pattern": "^char_([0-4][0-9]|5[01])$"
         }
       },
       "required": ["id", "name", "seat", "charId"]
     },
     "PrevMeta": {
       "title": "PrevMeta",
-      "description": "Dealer and wind state snapshot before a hand for undo support.",
+      "description": "Exact pre-batch dealer, wind, cycle, and seating snapshot matching /rooms/{roomId} before the hand for undo support.",
       "type": "object",
       "properties": {
         "dealerIndex": { "type": "integer" },
         "windIndex": { "type": "integer" },
         "roundInWind": { "type": "integer" },
-        "dealerStreak": { "type": "integer" }
+        "dealerStreak": { "type": "integer" },
+        "cycleCount": { "type": "integer" },
+        "seatPlayerIds": {
+          "type": "array",
+          "description": "4 distinct player IDs seated at [東, 南, 西, 北] before the hand (matching pre-batch room seatPlayerIds).",
+          "items": { "type": "integer" }
+        }
       },
-      "required": ["dealerIndex", "windIndex", "roundInWind", "dealerStreak"]
+      "required": ["dealerIndex", "windIndex", "roundInWind", "dealerStreak", "cycleCount", "seatPlayerIds"]
     },
     "MahjongRound": {
       "title": "MahjongRound",
-      "description": "A recorded Hong Kong Mahjong hand stored as an individual subcollection document under /rooms/{roomId}/rounds/{roundId}.",
+      "description": "A recorded Hong Kong Mahjong hand stored under /rooms/{roomId}/rounds/{roundId} with exact HK半辣上 payout verification and 1-to-1 binding to pre-batch room state.",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "maxLength": 64 },
-        "seq": { "type": "integer", "description": "Monotonically increasing hand sequence number (1..10000)." },
-        "windLabel": { "type": "string", "maxLength": 6 },
+        "id": {
+          "type": "string",
+          "description": "Deterministic round ID matching ^r_[1-9][0-9]{0,2}$ ('r_' + seq).",
+          "maxLength": 5,
+          "pattern": "^r_[1-9][0-9]{0,2}$"
+        },
+        "seq": { "type": "integer", "description": "Strictly monotonic hand sequence number (1..799), equal to pre-batch room lastRoundSeq + 1." },
+        "windLabel": { "type": "string", "maxLength": 6, "pattern": "^[東南西北][1-4]$" },
         "mode": { "type": "string" },
+        "seatPlayerIds": {
+          "type": "array",
+          "description": "4 distinct player IDs seated at [東, 南, 西, 北] during this hand (matching pre-batch room seatPlayerIds).",
+          "items": { "type": "integer" }
+        },
         "winnerId": { "type": "integer" },
         "winType": { "type": "string" },
         "discarderId": { "type": "integer" },
@@ -57,6 +74,7 @@
         "falseAmountPerPlayer": { "type": "integer" },
         "deltas": {
           "type": "array",
+          "description": "Exact HK半辣上 zero-sum deltas matching players.size() at the time the hand was recorded (immutable older rounds keep pre-expansion length when 5th-8th players join later; resting bench players must be 0).",
           "items": { "type": "integer" }
         },
         "prevMeta": { "$ref": "#/entities/PrevMeta" },
@@ -67,40 +85,47 @@
         }
       },
       "required": [
-        "id", "seq", "windLabel", "mode", "winnerId", "winType",
+        "id", "seq", "windLabel", "mode", "seatPlayerIds", "winnerId", "winType",
         "discarderId", "baoEnabled", "baoPlayerId", "fan",
         "falsePlayerId", "falseAmountPerPlayer", "deltas", "prevMeta", "createdAt"
       ]
     },
     "Room": {
       "title": "Room",
-      "description": "Publicly readable (by exact room code) mahjong scorekeeping room with SHA-256 host lock.",
+      "description": "Publicly readable (by exact 8-12 char room code; newly created rooms require 12-char 60-bit ^MJ-[A-HJ-NP-Z2-9]{12}$) mahjong scorekeeping room with zero secret hashes exposed.",
       "type": "object",
       "properties": {
         "roomCode": {
           "type": "string",
-          "description": "Room ID matching ^MJ-[A-Z0-9]{6,12}$.",
+          "description": "Room ID matching ^MJ-[A-Z0-9]{8,12}$ for reads/updates and ^MJ-[A-HJ-NP-Z2-9]{12}$ (60-bit entropy) for new room creation.",
           "maxLength": 15,
-          "pattern": "^MJ-[A-Z0-9]{6,12}$"
-        },
-        "hostKeyHash": {
-          "type": "string",
-          "description": "Lowercase SHA-256 hex digest of the private hostKey (never stores plaintext).",
-          "maxLength": 64,
-          "pattern": "^[0-9a-f]{64}$"
+          "pattern": "^MJ-[A-Z0-9]{8,12}$"
         },
         "players": {
           "type": "array",
-          "description": "Exactly 4 players.",
+          "description": "4 to 8 registered players (non-shrinking count on update, seat labels consistent with seatPlayerIds).",
           "items": { "$ref": "#/entities/Player" }
+        },
+        "seatPlayerIds": {
+          "type": "array",
+          "description": "Exactly 4 distinct player IDs currently seated at [東, 南, 西, 北].",
+          "items": { "type": "integer" }
+        },
+        "cycleCount": {
+          "type": "integer",
+          "description": "Current 4-wind雀 cycle number (1..100)."
         },
         "dealerIndex": { "type": "integer" },
         "windIndex": { "type": "integer" },
         "roundInWind": { "type": "integer" },
         "dealerStreak": { "type": "integer" },
+        "lastRoundSeq": {
+          "type": "integer",
+          "description": "Monotonically non-decreasing sequence counter (0..799, strictly <= rev - 1; 0 on create, increments by +1 on each round create) enforcing unique seq and 1 round per batch."
+        },
         "rev": {
           "type": "integer",
-          "description": "Strictly monotonic revision number starting at 1."
+          "description": "Strictly monotonic revision number starting at 1 (max 800), paired with the Lamport hash chain on /room_secrets/{roomId}."
         },
         "updatedAt": {
           "type": "string",
@@ -109,39 +134,46 @@
         }
       },
       "required": [
-        "roomCode", "hostKeyHash", "players", "dealerIndex",
-        "windIndex", "roundInWind", "dealerStreak", "rev", "updatedAt"
+        "roomCode", "players", "seatPlayerIds", "cycleCount",
+        "dealerIndex", "windIndex", "roundInWind", "dealerStreak", "lastRoundSeq", "rev", "updatedAt"
       ]
     },
-    "RoomProof": {
-      "title": "RoomProof",
-      "description": "Write-only one-time cryptographic commit proof pairing a hostKey with a room revision.",
+    "RoomSecret": {
+      "title": "RoomSecret",
+      "description": "Non-readable Lamport one-time SHA-256 hash-chain state document (single doc per room, zero reusable secrets persisted in Firestore).",
       "type": "object",
       "properties": {
-        "roomId": {
+        "activeHash": {
           "type": "string",
-          "maxLength": 15,
-          "pattern": "^MJ-[A-Z0-9]{6,12}$"
+          "description": "Spent 64-char lowercase SHA-256 hex Lamport hash node K_rev where SHA-256(K_{rev+1}) == K_rev (rootKey never leaves client).",
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
         },
-        "rev": { "type": "integer" },
-        "hostKey": { "type": "string", "maxLength": 128 },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "rev": {
+          "type": "integer",
+          "description": "Strictly monotonic revision number matching /rooms/{roomId}.rev (1..800)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of the latest hash-chain advance."
+        }
       },
-      "required": ["roomId", "rev", "hostKey", "createdAt"]
+      "required": ["activeHash", "rev", "updatedAt"]
     }
   },
   "firestore": {
     "/rooms/{roomId}": {
       "schema": "Room",
-      "description": "Live mahjong room state readable by exact room code and writable only by the matching hostKey holder."
+      "description": "Live mahjong room state readable by exact 8-12 char room code (contains zero credential hashes)."
     },
     "/rooms/{roomId}/rounds/{roundId}": {
       "schema": "MahjongRound",
-      "description": "Individual recorded mahjong hands belonging to a room, individually validated on create and host-locked on delete."
+      "description": "Individual recorded mahjong hands belonging to a room, bound 1-to-1 to pre-batch room state, lastRoundSeq, and exact HK半辣上 payouts. List queries require limit <= 800."
     },
-    "/room_proofs/{proofId}": {
-      "schema": "RoomProof",
-      "description": "Non-readable one-time commit proofs used in atomic batches to verify SHA-256(hostKey) == hostKeyHash without leaking hostKey."
+    "/room_secrets/{roomId}": {
+      "schema": "RoomSecret",
+      "description": "Non-readable single-document Lamport hash chain state updated atomically alongside /rooms/{roomId} on every mutation (zero reusable secrets stored)."
     }
   }
 }

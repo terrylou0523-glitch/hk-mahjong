@@ -232,11 +232,14 @@
           <span>繼續上次雀局（<span id="welcomeLastRoomCode" class="font-mono"></span>）</span>
         </button>
 
-        <div class="pt-2 border-t border-white/15 flex items-center gap-2">
-          <input id="welcomeJoinInput" type="text" maxlength="15" placeholder="輸入房號觀戰（例：MJ-XXXXXX）" class="flex-1 min-w-0 min-h-[42px] px-3 py-2 rounded-xl bg-[#081713]/85 border border-emerald-700/75 text-white text-base sm:text-sm font-mono uppercase placeholder:normal-case placeholder:text-emerald-300/45 focus:outline-none focus:border-amber-400" />
-          <button id="welcomeJoinBtn" type="button" class="shrink-0 liquid-btn min-h-[42px] px-3.5 py-2 rounded-xl text-sky-200 font-bold text-[13px] transition cursor-pointer whitespace-nowrap">
-            入房觀戰
-          </button>
+        <div class="pt-2 border-t border-white/15 space-y-1.5">
+          <div class="flex items-center gap-2">
+            <input id="welcomeJoinInput" type="text" maxlength="15" placeholder="輸入房號觀戰／重連（MJ-XXXXXXXXXXXX）" class="flex-1 min-w-0 min-h-[42px] px-3 py-2 rounded-xl bg-[#081713]/85 border border-emerald-700/75 text-white text-base sm:text-sm font-mono uppercase placeholder:normal-case placeholder:text-emerald-300/45 focus:outline-none focus:border-amber-400" />
+            <button id="welcomeJoinBtn" type="button" class="shrink-0 liquid-btn min-h-[42px] px-3.5 py-2 rounded-xl text-sky-200 font-bold text-[13px] transition cursor-pointer whitespace-nowrap">
+              進入房間
+            </button>
+          </div>
+          <p class="text-[11px] text-emerald-200/75 text-center leading-tight">房主斷線／換機：輸入房號入房後，撳「🔑 房主重連」並輸入重連密碼</p>
         </div>
       </div>
     </div>
@@ -247,20 +250,36 @@
         <button id="setupBackBtn" type="button" class="liquid-btn min-h-[38px] px-3 py-1.5 rounded-full text-[13px] font-bold text-white/95 flex items-center gap-1 transition cursor-pointer shrink-0">
           <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回
         </button>
-        <h2 class="text-[15px] sm:text-base font-bold text-white truncate">設定四家名單與頭像</h2>
-        <button id="setupRandomAvatarsBtn" type="button" class="liquid-btn min-h-[38px] px-3 py-1.5 rounded-full text-[13px] font-bold text-amber-200 flex items-center gap-1 transition cursor-pointer shrink-0">
-          <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> 隨機頭像
-        </button>
+        <h2 class="text-[15px] sm:text-base font-bold text-white truncate">設定名單與頭像</h2>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="setupAddBenchBtn" type="button" class="liquid-btn min-h-[38px] px-2.5 py-1.5 rounded-full text-[12px] font-bold text-emerald-200 flex items-center gap-1 transition cursor-pointer whitespace-nowrap" title="新增第 5–8 位後備玩家">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> 後備
+          </button>
+          <button id="setupRandomAvatarsBtn" type="button" class="liquid-btn min-h-[38px] px-2.5 py-1.5 rounded-full text-[12px] font-bold text-amber-200 flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> 隨機
+          </button>
+        </div>
       </div>
 
-      <div id="setupPlayersList" class="flex-1 min-h-0 flex flex-col justify-evenly gap-1.5 sm:gap-2">
+      <div id="setupPlayersList" class="flex-1 min-h-0 overflow-y-auto pr-0.5 flex flex-col gap-1.5 sm:gap-2">
         <!-- Rendered by JS -->
       </div>
 
       <div class="shrink-0 space-y-1.5 pt-0.5">
-        <div class="flex items-center justify-between text-[13px] text-emerald-200/85 px-1">
-          <span>點擊頭像可從 52 位任揀</span>
-          <button id="setupFillDefaultBtn" type="button" class="min-h-[32px] px-1 text-amber-300 hover:text-amber-200 underline font-bold cursor-pointer">填入預設名單</button>
+        <div class="liquid-sub rounded-2xl px-2.5 py-1.5 space-y-1">
+          <div class="flex items-center justify-between gap-2 text-[12px]">
+            <span class="font-bold text-amber-200 flex items-center gap-1 whitespace-nowrap"><i data-lucide="key-round" class="w-3.5 h-3.5"></i> 房主重連碼</span>
+            <span class="text-[11px] text-emerald-200/75 truncate">斷線／換機用（16碼高強度加密）</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="setupHostPasscodeInput" type="text" readonly maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" class="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-xl bg-[#081713]/90 border border-amber-400/45 text-amber-200 text-[13px] sm:text-sm font-mono tracking-wider focus:outline-none focus:border-amber-300 select-all" />
+            <button id="setupCopyPasscodeBtn" type="button" class="shrink-0 min-h-[36px] px-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/45 text-[12px] font-bold text-amber-200 cursor-pointer whitespace-nowrap">複製</button>
+            <button id="setupRandomPasscodeBtn" type="button" class="shrink-0 liquid-btn min-h-[36px] px-2.5 rounded-xl text-[12px] font-bold text-white/90 cursor-pointer whitespace-nowrap">換一組</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[12px] text-emerald-200/85 px-1">
+          <span>可加 4–8 位 · 52 款頭像任揀</span>
+          <button id="setupFillDefaultBtn" type="button" class="min-h-[30px] px-1 text-amber-300 hover:text-amber-200 underline font-bold cursor-pointer">填入預設名單</button>
         </div>
         <button id="setupStartRoomBtn" type="button" class="liquid-cta w-full min-h-[48px] py-3 rounded-2xl active:scale-[0.99] text-emerald-950 font-black text-[16px] flex items-center justify-center gap-1.5 transition cursor-pointer">
           <i data-lucide="play-circle" class="w-5 h-5"></i> 開始開檯（進入牌桌）
@@ -291,8 +310,9 @@
           <i id="roleIcon" data-lucide="crown" class="w-4 h-4"></i>
           <span id="roleLabel">房主模式</span>
         </button>
-        <button id="shareRoomBtn" type="button" class="liquid-btn w-[38px] h-[38px] rounded-full text-white/95 flex items-center justify-center transition cursor-pointer" title="分享同步房間">
+        <button id="shareRoomBtn" type="button" class="relative liquid-btn w-[38px] h-[38px] rounded-full text-white/95 flex items-center justify-center transition cursor-pointer" title="分享同步房間與連線狀態">
           <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span id="headerSyncDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-sky-400 ring-2 ring-[#07120f]"></span>
         </button>
       </div>
     </div>
@@ -306,7 +326,12 @@
         <span class="sm:hidden truncate"><strong>唯讀觀戰</strong>：僅房主可改分</span>
         <span class="hidden sm:inline"><strong>同步觀戰模式（唯讀）</strong>：可即時瀏覽戰況、數據統計及切換動漫背景，僅房主可修改分數。</span>
       </div>
-      <button id="switchToHostBtn" type="button" class="shrink-0 px-2 py-0.5 underline text-sky-200 hover:text-white text-[13px] font-bold cursor-pointer">切回房主</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="switchToHostBtn" type="button" class="hidden px-2 py-0.5 underline text-sky-200 hover:text-white text-[13px] font-bold cursor-pointer">切回房主</button>
+        <button id="reclaimHostBtn" type="button" class="hidden min-h-[28px] px-2.5 py-0.5 rounded-full bg-amber-400/25 hover:bg-amber-400/35 border border-amber-300/50 text-amber-200 text-[12px] font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap">
+          <i data-lucide="key-round" class="w-3 h-3"></i> 房主重連
+        </button>
+      </div>
     </div>
   </div>
 
@@ -340,25 +365,30 @@
       <!-- Unified Cross Table Felt Board -->
       <div class="flex-1 min-h-0 felt-bg rounded-[22px] sm:rounded-[30px] p-2 sm:p-4 flex flex-col justify-between">
         <div id="playersGrid" class="grid grid-cols-[1fr_1.12fr_1fr] grid-rows-3 gap-1.5 sm:gap-3 flex-1 min-h-0">
-          <!-- Row 1, Col 1: Demo Quick Loader -->
-          <div class="flex items-start justify-start p-0.5">
-            <button id="loadDemoBtn" type="button" class="liquid-btn min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-full text-amber-200 text-[13px] font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap" title="載入 6 鋪示範戰局即時睇圖表統計">
+          <!-- Row 1, Col 1: Add Player & Demo Quick Loader -->
+          <div class="flex flex-col items-start justify-start gap-1 p-0.5 min-w-0">
+            <button id="openAddPlayerBtn" type="button" class="liquid-btn min-h-[36px] sm:min-h-[38px] px-2.5 sm:px-3 py-1 rounded-full text-emerald-200 text-[12px] sm:text-[13px] font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap" title="新增第 5–8 位玩家並可即時換位">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5 shrink-0"></i><span class="sm:hidden">加人</span><span class="hidden sm:inline">新增玩家</span>
+            </button>
+            <button id="loadDemoBtn" type="button" class="liquid-btn min-h-[34px] sm:min-h-[36px] px-2.5 sm:px-3 py-1 rounded-full text-amber-200 text-[12px] sm:text-[13px] font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap" title="載入 6 鋪示範戰局即時睇圖表統計">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i><span class="sm:hidden">示範</span><span class="hidden sm:inline">示範戰局</span>
             </button>
           </div>
-          <!-- Row 1, Col 2: Top Seat (Player 3 - 北) -->
+          <!-- Row 1, Col 2: Top Seat (北) -->
           <div id="seatSlot3" class="min-h-0 min-w-0 flex"></div>
-          <!-- Row 1, Col 3: Edit Players & Avatars -->
-          <div class="flex items-start justify-end p-0.5">
-            <button id="editPlayersBtn" type="button" class="liquid-btn min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-full text-white/95 text-[13px] font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
-              <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i><span class="sm:hidden">名單</span><span class="hidden sm:inline">名單 / 角色</span>
+          <!-- Row 1, Col 3: Swap Seats / Substitute Players -->
+          <div class="flex flex-col items-end justify-start gap-1 p-0.5 min-w-0">
+            <button id="editPlayersBtn" type="button" class="liquid-btn min-h-[36px] sm:min-h-[38px] px-2.5 sm:px-3 py-1 rounded-full text-white/95 text-[12px] sm:text-[13px] font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap" title="換人 / 執位 / 編輯名單角色">
+              <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 shrink-0"></i><span class="sm:hidden">換人/位</span><span class="hidden sm:inline">換人 / 執位</span>
+              <span id="playerCountPill" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/40 text-amber-200 text-[10px] font-bold leading-none">4人</span>
             </button>
           </div>
 
-          <!-- Row 2, Col 1: Left Seat (Player 2 - 西) -->
+          <!-- Row 2, Col 1: Left Seat (西) -->
           <div id="seatSlot2" class="min-h-0 min-w-0 flex"></div>
           <!-- Row 2, Col 2: Center Mahjong Hub (Wind & Pass Dealer) -->
           <div class="min-h-0 min-w-0 flex flex-col items-center justify-center text-center gap-1 sm:gap-1.5 px-0.5">
+            <span id="cycleBadge" class="hidden text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/35 px-2 py-0.5 rounded-full leading-none">第 2 雀</span>
             <div id="roundStatusText" class="text-[14px] sm:text-lg font-black text-amber-300 tracking-wide leading-tight">東圈東風</div>
             <span id="dealerStreakBadge" class="hidden text-[12px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2 py-0.5 rounded-full leading-none">連莊 1</span>
             <div class="text-[12px] sm:text-[13px] text-white/80 tabular-nums leading-none">已打 <span id="totalHandsLabel" class="text-white font-bold">0</span> 鋪</div>
@@ -366,15 +396,15 @@
               <i data-lucide="rotate-cw" class="w-3.5 h-3.5 shrink-0"></i><span>流局過莊</span>
             </button>
           </div>
-          <!-- Row 2, Col 3: Right Seat (Player 0 - 東) -->
+          <!-- Row 2, Col 3: Right Seat (東) -->
           <div id="seatSlot0" class="min-h-0 min-w-0 flex"></div>
 
-          <!-- Row 3, Col 1: Spacer -->
-          <div></div>
-          <!-- Row 3, Col 2: Bottom Seat (Player 1 - 南) -->
+          <!-- Row 3, Col 1: Resting Bench Slot Left -->
+          <div id="benchSlotLeft" class="min-h-0 min-w-0 flex flex-col justify-end items-start gap-1 p-0.5 overflow-hidden"></div>
+          <!-- Row 3, Col 2: Bottom Seat (南) -->
           <div id="seatSlot1" class="min-h-0 min-w-0 flex"></div>
-          <!-- Row 3, Col 3: Spacer -->
-          <div></div>
+          <!-- Row 3, Col 3: Resting Bench Slot Right -->
+          <div id="benchSlotRight" class="min-h-0 min-w-0 flex flex-col justify-end items-end gap-1 p-0.5 overflow-hidden"></div>
         </div>
 
         <!-- Bottom Action Bar (Scaled >=46px Thumb-Friendly Targets) -->
@@ -388,9 +418,14 @@
             </button>
           </div>
 
-          <div id="viewerTableHint" class="hidden flex-1 min-w-0 min-h-[46px] flex items-center justify-between gap-2 px-3 sm:px-4 rounded-full liquid-sub text-[13px] text-white/90">
+          <div id="viewerTableHint" class="hidden flex-1 min-w-0 min-h-[46px] flex items-center justify-between gap-1.5 px-2.5 sm:px-4 rounded-full liquid-sub text-[13px] text-white/90">
             <span class="truncate"><i data-lucide="eye" class="w-3.5 h-3.5 inline mr-1 text-sky-300"></i><span class="sm:hidden">觀戰唯讀</span><span class="hidden sm:inline">觀戰唯讀中（僅房主可改分）</span></span>
-            <button id="viewerQuickStatsBtn" type="button" class="min-h-[34px] px-3 rounded-full bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 text-sky-200 font-bold text-[13px] transition cursor-pointer shrink-0">統計 →</button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="viewerTableReclaimBtn" type="button" class="hidden min-h-[34px] px-2.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/45 text-amber-200 font-bold text-[12px] transition cursor-pointer flex items-center gap-1 whitespace-nowrap">
+                <i data-lucide="key-round" class="w-3 h-3"></i><span>重連</span>
+              </button>
+              <button id="viewerQuickStatsBtn" type="button" class="min-h-[34px] px-2.5 rounded-full bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 text-sky-200 font-bold text-[12px] transition cursor-pointer whitespace-nowrap">統計</button>
+            </div>
           </div>
 
           <button id="quickSettleBtn" type="button" class="liquid-btn min-h-[46px] sm:min-h-[50px] px-3.5 sm:px-5 rounded-full text-white font-bold text-[13px] sm:text-sm flex items-center justify-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap">
@@ -514,20 +549,20 @@
     </section>
 
     <!-- TAB 4: SETTLEMENT -->
-    <section id="tab-settle" class="tab-panel hidden gap-1.5 sm:gap-3.5">
+    <section id="tab-settle" class="tab-panel hidden gap-1.5 sm:gap-3.5 overflow-y-auto">
       <div class="shrink-0 glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4">
         <div class="flex items-center justify-between gap-2 mb-1.5 sm:mb-2.5">
           <div class="min-w-0">
             <h2 class="text-[14px] sm:text-base font-bold text-white flex items-center gap-1.5">
               <i data-lucide="arrow-left-right" class="w-4 h-4 text-amber-400 shrink-0"></i> 最少轉帳找數方案
             </h2>
-            <p class="hidden sm:block text-xs text-emerald-200/80 mt-0.5">自動配對贏家同輸家，最多只需 3 次轉帳找清數</p>
+            <p class="hidden sm:block text-xs text-emerald-200/80 mt-0.5">自動配對贏家同輸家，用最少轉帳次數找清數</p>
           </div>
           <button id="copyWhatsappBtn" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-[13px] flex items-center gap-1.5 shadow transition cursor-pointer shrink-0">
             <i data-lucide="copy" class="w-4 h-4"></i> 複製戰報
           </button>
         </div>
-        <div id="settlementList" class="space-y-1 sm:space-y-1.5">
+        <div id="settlementList" class="space-y-1 sm:space-y-1.5 max-h-[132px] sm:max-h-none overflow-y-auto pr-0.5">
           <!-- Rendered by JS -->
         </div>
       </div>
@@ -535,7 +570,7 @@
       <div class="shrink-0 grid grid-cols-2 gap-1.5 sm:gap-3">
         <div class="glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4">
           <h3 class="text-[13px] sm:text-sm font-bold text-white mb-1.5 sm:mb-2.5">最終輸贏榜</h3>
-          <div id="rankingList" class="space-y-1 sm:space-y-1.5"></div>
+          <div id="rankingList" class="space-y-1 sm:space-y-1.5 max-h-[132px] sm:max-h-none overflow-y-auto pr-0.5"></div>
         </div>
         <div class="glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4">
           <h3 class="text-[13px] sm:text-sm font-bold text-white mb-1.5 sm:mb-2.5">今晚雀局之最</h3>
@@ -543,7 +578,7 @@
         </div>
       </div>
 
-      <div class="flex-1 min-h-0 flex flex-col glass-dark border border-emerald-800/70 rounded-2xl p-2.5 sm:p-4">
+      <div class="flex-1 min-h-[120px] flex flex-col glass-dark border border-emerald-800/70 rounded-2xl p-2.5 sm:p-4">
         <div class="shrink-0 flex items-center justify-between mb-1 sm:mb-2">
           <span class="text-[13px] font-bold text-emerald-300">WhatsApp 戰報預覽</span>
           <span class="text-[12px] text-emerald-400/75">可直接貼落群組</span>
@@ -577,20 +612,20 @@
           <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i> 「淨係開房人改到」同步權限設計
         </h2>
         <p class="hidden sm:block text-[13px] sm:text-sm text-emerald-100/85 leading-relaxed">
-          正式部署成多人同步版（接駁免費層 <strong>Firebase Firestore</strong>）時，無須朋友註冊登入，透過「雙密鑰」機制即可喺資料庫層面鎖死只有開房房主寫入到：
+          接駁免費層 <strong>Firebase Firestore</strong>，無須朋友註冊登入；透過 <strong>Lamport 一次性 SHA-256 雜湊鏈</strong>喺資料庫層面鎖死只有房主寫入到：
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 text-[13px]">
           <div class="liquid-sub rounded-xl sm:rounded-2xl p-2.5 sm:p-3">
-            <div class="font-bold text-amber-300 mb-0.5 sm:mb-1">1. 開房產生密鑰</div>
-            <p class="text-emerald-200/85 leading-snug sm:leading-relaxed">開新房產生 <code class="text-amber-200">roomId</code> 及私密 <code class="text-amber-200">hostKey</code>，僅存於房主手機。</p>
+            <div class="font-bold text-amber-300 mb-0.5 sm:mb-1">1. 12 碼房號＋16 碼重連碼</div>
+            <p class="text-emerald-200/85 leading-snug sm:leading-relaxed">開房產生 60-bit 房號同 16 碼高強度重連碼，PBKDF2 衍生根密鑰永不離開裝置。</p>
           </div>
           <div class="liquid-sub rounded-xl sm:rounded-2xl p-2.5 sm:p-3">
-            <div class="font-bold text-sky-300 mb-0.5 sm:mb-1">2. 分享唯讀連結</div>
-            <p class="text-emerald-200/85 leading-snug sm:leading-relaxed">朋友打開 <code class="text-sky-200">?room=...</code> 即時同步睇戰況與圖表，且可自訂本機背景。</p>
+            <div class="font-bold text-sky-300 mb-0.5 sm:mb-1">2. 免登入即時觀戰</div>
+            <p class="text-emerald-200/85 leading-snug sm:leading-relaxed">朋友打開 <code class="text-sky-200">?room=...</code> 即時同步睇 4–8 人戰況、執位、圖表，並可自訂本機背景。</p>
           </div>
           <div class="liquid-sub rounded-xl sm:rounded-2xl p-2.5 sm:p-3">
-            <div class="font-bold text-emerald-300 mb-0.5 sm:mb-1">3. 後端強制驗證</div>
-            <p class="text-emerald-200/85 leading-snug sm:leading-relaxed">Firestore Rule 核對 SHA-256 憑證，無密鑰改前端亦寫入唔到。</p>
+            <div class="font-bold text-emerald-300 mb-0.5 sm:mb-1">3. 一次性雜湊鏈驗證</div>
+            <p class="text-emerald-200/85 leading-snug sm:leading-relaxed">每次寫入核對單一 <code class="text-emerald-200">room_secrets</code> 雜湊前像並驗證港式半辣上派彩，零明文密鑰留底。</p>
           </div>
         </div>
       </div>
@@ -688,20 +723,100 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT PLAYERS (改人名 & 揀角色入口) -->
-  <div id="playersModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="liquid-modal w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-white text-base">設定四家名稱與動漫角色</h3>
+  <!-- MODAL: SEAT SWAP, SUBSTITUTE & ADD PLAYERS (執位 / 換人 / 新增玩家) -->
+  <div id="playersModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="liquid-modal w-full max-w-md rounded-[26px] max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl border border-white/25">
+      <div class="shrink-0 px-4 py-3 border-b border-emerald-800/70 flex items-center justify-between gap-2">
+        <h3 class="font-bold text-white text-base truncate">換人 / 執位 / 新增玩家</h3>
         <button id="closePlayersModalBtn" type="button" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-emerald-800/70 text-emerald-200 cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-[13px] text-emerald-300/80">點擊頭像可以從 52 位日本動漫角色入面揀選代表角色。</p>
-      <div id="playerNameInputs" class="space-y-2.5"></div>
-      <button id="savePlayersBtn" type="button" class="w-full min-h-[46px] py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-[15px] transition cursor-pointer">
-        儲存名單與角色
-      </button>
+
+      <div class="shrink-0 px-4 pt-3">
+        <div class="grid grid-cols-2 gap-1.5 bg-[#081713] p-1 rounded-xl border border-emerald-900/70">
+          <button id="playersTabSwapBtn" type="button" class="min-h-[38px] py-1.5 rounded-lg text-[13px] font-bold transition cursor-pointer">🔄 執位 / 換人</button>
+          <button id="playersTabRosterBtn" type="button" class="min-h-[38px] py-1.5 rounded-lg text-[13px] font-bold transition cursor-pointer">➕ 新增 / 名單</button>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
+        <!-- Pane 1: Seat Swap & Substitute -->
+        <div id="playersSwapPane" class="space-y-3">
+          <div id="fourWindsBanner" class="hidden rounded-2xl bg-amber-400/15 border border-amber-300/45 px-3 py-2 text-[12px] text-amber-200 font-bold leading-snug">
+            🀄 已完成 4 圈（東南西北）！可以隨機大執位、順風轉位，或者換後備玩家落場開下一雀。
+          </div>
+
+          <p class="text-[12px] text-emerald-200/85 text-center leading-snug">先撳一個位，再撳另一個位即可對調執位／換走檯上玩家</p>
+
+          <div id="swapCompassGrid" class="grid grid-cols-3 grid-rows-3 gap-1.5 items-stretch">
+            <div></div>
+            <div id="swapSeat3" class="min-w-0"></div>
+            <div></div>
+
+            <div id="swapSeat2" class="min-w-0"></div>
+            <div class="flex flex-col items-center justify-center gap-1.5 px-0.5">
+              <button id="randomShuffleSeatsBtn" type="button" class="w-full min-h-[36px] px-1.5 py-1 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-200 text-[12px] font-bold cursor-pointer whitespace-nowrap">🎲 隨機執位</button>
+              <button id="rotateSeatsCwBtn" type="button" class="w-full min-h-[36px] px-1.5 py-1 rounded-xl bg-sky-400/15 hover:bg-sky-400/25 border border-sky-300/45 text-sky-200 text-[12px] font-bold cursor-pointer whitespace-nowrap">↻ 順風轉位</button>
+            </div>
+            <div id="swapSeat0" class="min-w-0"></div>
+
+            <div></div>
+            <div id="swapSeat1" class="min-w-0"></div>
+            <div></div>
+          </div>
+
+          <div id="swapBenchWrap" class="rounded-2xl bg-[#081713]/85 border border-emerald-800/75 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12px] font-bold text-emerald-300">後備／休息玩家（撳即可換入）</span>
+              <button id="jumpToAddPlayerBtn" type="button" class="min-h-[30px] px-2.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-[12px] font-bold cursor-pointer whitespace-nowrap">+ 新增玩家</button>
+            </div>
+            <div id="swapBenchList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <label class="flex items-center justify-between gap-2 bg-[#081713] border border-emerald-900/70 rounded-xl px-3 py-2 text-[12px] text-emerald-200 cursor-pointer select-none min-h-[40px]">
+            <span>重設為「東圈東風 · 新東家做莊」（完 4 圈執位適用）</span>
+            <input id="resetCycleOnSwapCheckbox" type="checkbox" class="accent-amber-400 w-5 h-5 shrink-0" />
+          </label>
+
+          <button id="confirmSeatSwapBtn" type="button" class="w-full min-h-[46px] py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-black text-[15px] shadow-lg transition cursor-pointer">
+            確認執位 / 換人
+          </button>
+        </div>
+
+        <!-- Pane 2: Add Player & Full Roster -->
+        <div id="playersRosterPane" class="hidden space-y-3">
+          <div id="addNewPlayerBox" class="rounded-2xl bg-[#081713]/90 border border-emerald-700/70 p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[13px] font-bold text-amber-300 flex items-center gap-1"><i data-lucide="user-plus" class="w-4 h-4"></i> 新增第 5–8 位玩家</span>
+              <span id="rosterCountText" class="text-[11px] font-mono text-emerald-300/80">4 / 8 人</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="newPlayerAvatarBtn" type="button" class="shrink-0 relative cursor-pointer" title="揀選新玩家動漫角色">
+                <img id="newPlayerAvatarImg" src="" alt="" class="w-11 h-11 rounded-xl object-cover ring-2 ring-amber-400/75" />
+              </button>
+              <input id="newPlayerNameInput" type="text" maxlength="12" placeholder="輸入新玩家名（例：阿華）" class="flex-1 min-w-0 min-h-[42px] px-3 py-2 rounded-xl bg-[#0f261f] border border-emerald-700 text-white text-base sm:text-sm focus:outline-none focus:border-amber-400" />
+            </div>
+            <div class="space-y-1">
+              <div class="text-[11px] text-emerald-300/80">加入後擺位：</div>
+              <div id="newPlayerTargetSeats" class="grid grid-cols-5 gap-1"></div>
+            </div>
+            <button id="confirmAddPlayerBtn" type="button" class="w-full min-h-[42px] py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-extrabold text-[14px] transition cursor-pointer">
+              ➕ 加入玩家
+            </button>
+          </div>
+          <div id="rosterFullNotice" class="hidden rounded-2xl bg-amber-400/15 border border-amber-300/40 px-3 py-2 text-[12px] text-amber-200 font-bold text-center">已達人數上限（8 位玩家）</div>
+
+          <div class="space-y-2">
+            <div class="text-[12px] font-bold text-emerald-300/90">現有全部玩家名單（點擊頭像換角）</div>
+            <div id="playerNameInputs" class="space-y-2"></div>
+          </div>
+
+          <button id="savePlayersBtn" type="button" class="w-full min-h-[46px] py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-[15px] transition cursor-pointer">
+            儲存名單修改
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -774,25 +889,69 @@
           <span class="text-emerald-300/80">房主修改密鑰（只存於本機）</span>
           <span id="modalHostKey" class="font-mono text-emerald-400/90">HOST-••••••••</span>
         </div>
-        <div class="flex items-center justify-between text-xs pt-1.5 border-t border-emerald-900/60">
+        <div id="shareHostPassRow" class="hidden flex items-center justify-between gap-2 text-xs">
+          <span class="text-amber-200/90 shrink-0">房主重連密碼</span>
+          <div class="flex items-center gap-1.5">
+            <span id="modalHostPass" class="font-mono font-bold text-amber-200 tracking-wider">••••••••</span>
+            <button id="toggleModalHostPassBtn" type="button" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white cursor-pointer">顯示</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs pt-1.5 border-t border-emerald-900/60">
           <span class="text-emerald-300/80">雲端同步狀態</span>
-          <span id="modalSyncStatus" class="font-semibold text-emerald-300">連線中...</span>
+          <div class="flex items-center gap-1.5">
+            <span id="modalSyncStatus" class="font-semibold text-emerald-300">連線中...</span>
+            <button id="manualReconnectBtn" type="button" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[11px] font-bold text-sky-200 cursor-pointer">重連</button>
+          </div>
         </div>
         <div id="modalShareUrl" class="text-[11px] text-emerald-300/75 break-all pt-0.5 font-mono"></div>
       </div>
 
       <p class="text-xs text-emerald-200/80 leading-relaxed">
-        將觀戰連結發去 WhatsApp 群組，其餘三家打開即可即時睇到四家輸贏、統計圖表同每鋪明細，但<strong>完全冇權限修改分數</strong>。
+        將觀戰連結發去 WhatsApp 群組，其他朋友打開即可即時睇到輸贏、圖表同明細，但<strong>完全冇權限修改分數或進入房主模式</strong>。
       </p>
 
-      <div class="flex gap-2">
-        <button id="copyRoomInviteBtn" type="button" class="flex-1 min-h-[44px] py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-[13px] flex items-center justify-center gap-1.5 cursor-pointer">
-          <i data-lucide="copy" class="w-4 h-4"></i> 複製邀請訊息
-        </button>
-        <button id="previewViewerFromShareBtn" type="button" class="min-h-[44px] py-2.5 px-3.5 rounded-xl bg-sky-900/80 hover:bg-sky-800 text-sky-100 border border-sky-700/60 font-bold text-[13px] cursor-pointer">
-          試睇觀戰畫面
+      <div class="space-y-2">
+        <div class="flex gap-2">
+          <button id="copyRoomInviteBtn" type="button" class="flex-1 min-h-[44px] py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-[13px] flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i> 複製觀戰邀請
+          </button>
+          <button id="previewViewerFromShareBtn" type="button" class="min-h-[44px] py-2.5 px-3.5 rounded-xl bg-sky-900/80 hover:bg-sky-800 text-sky-100 border border-sky-700/60 font-bold text-[13px] cursor-pointer">
+            試睇觀戰畫面
+          </button>
+        </div>
+        <button id="copyHostBackupLinkBtn" type="button" class="hidden w-full min-h-[40px] py-2 px-3 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 text-amber-200 border border-amber-400/40 font-bold text-[12px] flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i> 複製房主私人重連連結（切勿發落群組）
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HOST RECONNECT AUTH (房主斷線重連驗證) -->
+  <div id="hostAuthModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="liquid-modal border-amber-400/45 w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-bold text-white text-base flex items-center gap-1.5"><i data-lucide="shield-check" class="w-5 h-5 text-amber-300"></i> 房主斷線重連驗證</h3>
+        <button id="closeHostAuthModalBtn" type="button" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-emerald-800/70 text-emerald-200 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="bg-[#081713] border border-emerald-800/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+        <span class="text-emerald-300/80">房間編號</span>
+        <span id="hostAuthRoomCode" class="font-mono font-bold text-amber-300 text-sm">MJ-XXXXXXXXXXXX</span>
+      </div>
+      <p class="text-[12px] text-emerald-200/85 leading-relaxed">
+        輸入開房時設定嘅<strong>房主重連密碼</strong>（或私人備份密鑰 <code class="text-amber-200">HOST-...</code>），系統會即時向雲端核對加密憑證；觀戰玩家無密碼絕對無法進入房主模式。
+      </p>
+      <div class="relative">
+        <input id="hostAuthInput" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="輸入 16 碼重連碼或 HOST-..." class="w-full min-h-[44px] pl-3.5 pr-12 py-2 rounded-xl bg-[#081713] border border-amber-400/50 text-white text-base sm:text-sm font-mono focus:outline-none focus:border-amber-300" />
+        <button id="toggleHostAuthEyeBtn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-emerald-300 hover:bg-white/10 cursor-pointer" title="顯示／隱藏密碼">
+          <i data-lucide="eye" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="hostAuthError" class="hidden rounded-xl bg-rose-500/20 border border-rose-400/45 px-3 py-2 text-[12px] font-bold text-rose-200"></div>
+      <button id="confirmHostAuthBtn" type="button" class="w-full min-h-[46px] py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-45 disabled:cursor-not-allowed text-emerald-950 font-black text-[15px] shadow-lg transition cursor-pointer">
+        驗證並取回房主權限
+      </button>
     </div>
   </div>
 
@@ -816,13 +975,14 @@
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import { getFirestore, doc, collection, query, orderBy, onSnapshot, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    import { getFirestore, doc, collection, query, orderBy, limit, onSnapshot, writeBatch, getDoc, getDocs, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
     const FIREBASE_CONFIG = {"apiKey": "AIzaSyBUC1M6Z6ghJQEImr0VvMykHoDib2P1Gkw", "appId": "1:130267863035:web:f9a0dca20daac5af9ddd5e", "authDomain": "certain-practice-mm2sj.firebaseapp.com", "messagingSenderId": "130267863035", "projectId": "certain-practice-mm2sj", "projectNumber": "130267863035", "storageBucket": "certain-practice-mm2sj.firebasestorage.app", "version": "2", "firestoreDatabaseId": "hk-mahjong-db"};
     const firebaseApp = initializeApp(FIREBASE_CONFIG);
     const db = getFirestore(firebaseApp, FIREBASE_CONFIG.firestoreDatabaseId);
     const PUBLIC_APP_URL = 'https://terrylou0523-glitch.github.io/hk-mahjong/';
-    const VALID_ROOM_REGEX = /^MJ-[A-Z0-9]{6,12}$/;
+    const VALID_ROOM_REGEX = /^MJ-[A-Z0-9]{8,12}$/;
+    const MAX_REV = 800;
 
     // ==============================
     // 0. EMBEDDED ANIME ASSETS (52 Characters + 10 UI Themes)
@@ -838,7 +998,8 @@
       3: 8, 4: 16, 5: 24, 6: 32, 7: 48, 8: 64, 9: 96, 10: 128
     };
     const WINDS = ['東', '南', '西', '北'];
-    const PLAYER_COLORS = ['#fbbf24', '#38bdf8', '#f472b6', '#34d399'];
+    const PLAYER_COLORS = ['#fbbf24', '#38bdf8', '#f472b6', '#34d399', '#a78bfa', '#fb923c', '#2dd4bf', '#f87171'];
+    const MAX_PLAYERS = 8;
     const LOCAL_PREFS_KEY = 'hk_mahjong_local_prefs_v1';
     const LAST_ROOM_KEY = 'hk_mahjong_last_room';
     const DEFAULT_PLAYERS = [
@@ -847,81 +1008,145 @@
       { id: 2, name: '阿傑', seat: '西', charId: 'char_33' }, // 赤木茂
       { id: 3, name: '阿美', seat: '北', charId: 'char_06' }  // 安妮亞
     ];
+    const EXTRA_DEFAULT_PLAYERS = [
+      { name: '阿華', charId: 'char_37' }, // 基路亞
+      { name: '阿欣', charId: 'char_42' }, // 千尋
+      { name: '阿豪', charId: 'char_40' }, // 希索加
+      { name: '阿玲', charId: 'char_49' }  // 蛇喰夢子
+    ];
+
+    function cryptoRandomBytes(len) {
+      if (!window.crypto || !window.crypto.getRandomValues) {
+        throw new Error('瀏覽器唔支援安全隨機產生器，請更新瀏覽器或使用 HTTPS');
+      }
+      const bytes = new Uint8Array(len);
+      window.crypto.getRandomValues(bytes);
+      return bytes;
+    }
+
+    function cryptoRandomInt(max) {
+      if (!Number.isInteger(max) || max <= 0) return 0;
+      const limit = Math.floor(0x100000000 / max) * max;
+      const buf = new Uint32Array(1);
+      do {
+        window.crypto.getRandomValues(buf);
+      } while (buf[0] >= limit);
+      return buf[0] % max;
+    }
 
     function genCode(prefix, len) {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      const bytes = new Uint8Array(len);
-      if (window.crypto && window.crypto.getRandomValues) {
-        window.crypto.getRandomValues(bytes);
-      } else {
-        for (let i = 0; i < len; i++) bytes[i] = Math.floor(Math.random() * 256);
-      }
+      const bytes = cryptoRandomBytes(len);
       let out = '';
       for (let i = 0; i < len; i++) out += chars[bytes[i] & 31];
       return prefix + '-' + out;
     }
 
-    function genHostKey() {
-      return genCode('HOST', 24);
+    function genSimplePasscode(len = 16) {
+      const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const bytes = cryptoRandomBytes(len);
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[bytes[i] & 31];
+      return out;
     }
 
-    function sha256Fallback(str) {
-      const bytes = new TextEncoder().encode(str);
-      const K = [
-        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
-      ];
-      const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-      const bitLen = bytes.length * 8;
-      const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
-      const msg = new Uint8Array(paddedLen);
-      msg.set(bytes);
-      msg[bytes.length] = 0x80;
-      const view = new DataView(msg.buffer);
-      view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
-      view.setUint32(paddedLen - 4, bitLen >>> 0, false);
-      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
-      const w = new Uint32Array(64);
-      for (let off = 0; off < paddedLen; off += 64) {
-        for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
-        for (let i = 16; i < 64; i++) {
-          const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-          const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
-        }
-        let [a, b, c, d, e, f, g, h] = H;
-        for (let i = 0; i < 64; i++) {
-          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-          const ch = (e & f) ^ (~e & g);
-          const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
-          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-          const maj = (a & b) ^ (a & c) ^ (b & c);
-          const temp2 = (S0 + maj) >>> 0;
-          h = g; g = f; f = e; e = (d + temp1) >>> 0;
-          d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
-        }
-        H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
-        H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
-        H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
-        H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    function normalizeRecoveryCode(raw) {
+      return String(raw || '').replace(/[\s-]+/g, '').toUpperCase();
+    }
+
+    function formatRecoveryCode(raw) {
+      const clean = normalizeRecoveryCode(raw);
+      return clean.replace(/(.{4})(?=.)/g, '$1-');
+    }
+
+    async function deriveHostKeyFromPasscode(roomCode, passcode) {
+      const cleanRoom = String(roomCode || '').trim().toUpperCase();
+      const cleanPass = normalizeRecoveryCode(passcode);
+      if (!cleanPass || cleanPass.length < 16) {
+        throw new Error('房主重連碼必須為 16 碼高強度字串');
       }
-      return H.map(x => x.toString(16).padStart(8, '0')).join('');
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('需要 HTTPS 安全環境以啟用加密驗證');
+      }
+      const saltStr = 'hk-mahjong-host-v2:' + cleanRoom;
+      const enc = new TextEncoder();
+      const baseKey = await window.crypto.subtle.importKey(
+        'raw', enc.encode(cleanPass), 'PBKDF2', false, ['deriveBits']
+      );
+      const bits = await window.crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: enc.encode(saltStr), iterations: 210000, hash: 'SHA-256' },
+        baseKey,
+        192
+      );
+      const hex = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      return 'HOST-' + hex;
+    }
+
+    function readSavedHostKey(roomCode) {
+      try {
+        return localStorage.getItem('hostKey_' + roomCode) || sessionStorage.getItem('hostKey_' + roomCode) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveHostCredentials(roomCode, hostKey, passcode = '') {
+      try {
+        localStorage.setItem('hostKey_' + roomCode, hostKey);
+        localStorage.setItem(LAST_ROOM_KEY, roomCode);
+        localStorage.removeItem('hostPass_' + roomCode);
+      } catch (e) {}
+      try {
+        sessionStorage.setItem('hostKey_' + roomCode, hostKey);
+        if (passcode) sessionStorage.setItem('hostPass_' + roomCode, formatRecoveryCode(passcode));
+      } catch (e) {}
+    }
+
+    function clearSavedHostKey(roomCode) {
+      try {
+        localStorage.removeItem('hostKey_' + roomCode);
+        localStorage.removeItem('hostPass_' + roomCode);
+      } catch (e) {}
+      try {
+        sessionStorage.removeItem('hostKey_' + roomCode);
+        sessionStorage.removeItem('hostPass_' + roomCode);
+      } catch (e) {}
+    }
+
+    function readSavedHostPass(roomCode) {
+      try {
+        return sessionStorage.getItem('hostPass_' + roomCode) || '';
+      } catch (e) {
+        return '';
+      }
     }
 
     async function sha256Hex(str) {
-      try {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('需要 HTTPS 安全環境以啟用加密驗證');
+      }
+      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    const otpChainCache = new Map();
+    async function getOtpForRev(rootKey, revNum) {
+      if (!rootKey || !/^HOST-[A-Z0-9]{24,64}$/.test(rootKey)) {
+        throw new Error('無效嘅房主根密鑰格式');
+      }
+      if (!Number.isInteger(revNum) || revNum < 1 || revNum > MAX_REV) {
+        throw new Error(`版本號超出上限（1..${MAX_REV}）`);
+      }
+      let chain = otpChainCache.get(rootKey);
+      if (!chain) {
+        chain = new Array(MAX_REV + 1);
+        chain[MAX_REV] = await sha256Hex(rootKey);
+        for (let r = MAX_REV - 1; r >= 1; r--) {
+          chain[r] = await sha256Hex(chain[r + 1]);
         }
-      } catch (e) {}
-      return sha256Fallback(str);
+        otpChainCache.set(rootKey, chain);
+      }
+      return chain[revNum];
     }
 
     function loadLocalPrefs() {
@@ -950,7 +1175,7 @@
       } catch (e) {}
     }
 
-    const DEFAULT_STATE = (roomCode = genCode('MJ', 6), hostKey = genHostKey(), role = 'host') => {
+    const DEFAULT_STATE = (roomCode = genCode('MJ', 12), hostKey = '', role = 'host') => {
       const prefs = loadLocalPrefs();
       return {
         roomCode,
@@ -960,22 +1185,25 @@
         themeId: prefs.themeId,
         bgDim: prefs.bgDim,
         players: DEFAULT_PLAYERS.map(p => ({ ...p })),
+        seatPlayerIds: [0, 1, 2, 3],
+        cycleCount: 1,
         dealerIndex: 0,
         windIndex: 0,
         roundInWind: 1,
         dealerStreak: 0,
+        lastRoundSeq: 0,
         rounds: []
       };
     };
 
-    let state = DEFAULT_STATE('MJ-SYNC00', '', 'viewer');
+    let state = DEFAULT_STATE('MJ-SYNC0000', '', 'viewer');
     let isRealHost = false;
-    let hostKeyHash = '';
+    let pendingFragmentHostKey = '';
     let currentRev = 0;
+    let queueGen = 0;
     let pendingWrites = 0;
     let roomUnsub = null;
     let roundsUnsub = null;
-    let nextRoundSeq = 1;
     let latestRemoteRounds = null;
     let syncQueue = Promise.resolve();
     let syncStatus = 'connecting';
@@ -988,6 +1216,15 @@
     let activeCharFilter = '';
     let activeCharPickerPlayerIdx = 0;
     let setupPlayers = DEFAULT_PLAYERS.map(p => ({ ...p, name: '' }));
+    let setupHostPasscode = formatRecoveryCode(genSimplePasscode(16));
+    let playersModalTab = 'swap';
+    let draftSeatPlayerIds = [0, 1, 2, 3];
+    let swapSelectedToken = null;
+    let playersModalFourWinds = false;
+    let newPlayerCharId = 'char_37';
+    let newPlayerTargetSeat = 'bench';
+    let hostAuthCooldown = false;
+    let modalHostPassRevealed = false;
     let trendChartInstance = null;
     let fanChartInstance = null;
 
@@ -1037,6 +1274,15 @@
       if (urlEl) {
         urlEl.textContent = getShareRoomUrl(state.roomCode);
       }
+      const dot = document.getElementById('headerSyncDot');
+      if (dot) {
+        const cls = syncStatus === 'connected'
+          ? 'bg-emerald-400'
+          : (syncStatus === 'error' || syncStatus === 'not_found')
+            ? 'bg-rose-400'
+            : 'bg-sky-400 animate-pulse';
+        dot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#07120f] ${cls}`;
+      }
     }
 
     function handleFirestoreError(error, operationType, path) {
@@ -1055,159 +1301,494 @@
       }
     }
 
-    function sanitizePlayers(players) {
-      return DEFAULT_PLAYERS.map((def, idx) => {
-        const src = Array.isArray(players) && players[idx] ? players[idx] : def;
-        const cleanName = String(src.name || def.name).trim().slice(0, 30) || def.name;
-        const cleanCharId = (src.charId && CHAR_MAP[src.charId]) ? src.charId : def.charId;
+    function sanitizeSeatPlayerIds(rawSeats, playerCount) {
+      const count = Math.min(MAX_PLAYERS, Math.max(4, Math.trunc(Number(playerCount) || 4)));
+      if (Array.isArray(rawSeats) && rawSeats.length === 4) {
+        const mapped = rawSeats.map(n => Math.trunc(Number(n)));
+        if (mapped.every(id => Number.isInteger(id) && id >= 0 && id < count) && new Set(mapped).size === 4) {
+          return mapped;
+        }
+      }
+      return [0, 1, 2, 3];
+    }
+
+    function getDefaultPlayerMeta(idx) {
+      if (idx < DEFAULT_PLAYERS.length) return DEFAULT_PLAYERS[idx];
+      const ext = EXTRA_DEFAULT_PLAYERS[(idx - 4) % EXTRA_DEFAULT_PLAYERS.length];
+      return { name: ext.name, charId: ext.charId };
+    }
+
+    function cleanPlayerName(raw, fallback) {
+      const stripped = String(raw || fallback)
+        .replace(/[\x00-\x1F\x7F\u0085\u00AD\u034F\u061C\u115F\u1160\u180E\u200B-\u200F\u2028-\u202E\u2060-\u2069\u2800\u3164\uFEFF\uFFA0]+/g, ' ')
+        .trim();
+      return Array.from(stripped).slice(0, 30).join('').trim() || fallback;
+    }
+
+    function sanitizePlayers(players, seatPlayerIds = null) {
+      const rawList = Array.isArray(players) ? players : DEFAULT_PLAYERS;
+      const count = Math.min(MAX_PLAYERS, Math.max(4, rawList.length));
+      const seats = sanitizeSeatPlayerIds(seatPlayerIds || (state && state.seatPlayerIds), count);
+      const seatLabelById = {};
+      seats.forEach((pid, sIdx) => { seatLabelById[pid] = WINDS[sIdx]; });
+      return Array.from({ length: count }, (_, idx) => {
+        const def = getDefaultPlayerMeta(idx);
+        const src = rawList[idx] && typeof rawList[idx] === 'object' ? rawList[idx] : def;
+        const cleanName = cleanPlayerName(src.name, def.name);
+        const validChar = (src.charId && CHAR_MAP[src.charId] && /^char_([0-4][0-9]|5[01])$/.test(src.charId)) ? src.charId : def.charId;
         return {
           id: idx,
           name: cleanName,
-          seat: WINDS[idx],
-          charId: cleanCharId
+          seat: seatLabelById[idx] || '後備',
+          charId: validChar
         };
       });
     }
 
-    function sanitizeRounds(rounds) {
+    function applySeatLabels() {
+      const seats = sanitizeSeatPlayerIds(state.seatPlayerIds, state.players.length);
+      state.seatPlayerIds = seats;
+      const map = {};
+      seats.forEach((pid, sIdx) => { map[pid] = WINDS[sIdx]; });
+      state.players = state.players.map((p, idx) => ({
+        id: idx,
+        name: cleanPlayerName(p.name, getDefaultPlayerMeta(idx).name),
+        seat: map[idx] || '後備',
+        charId: (p.charId && CHAR_MAP[p.charId] && /^char_([0-4][0-9]|5[01])$/.test(p.charId)) ? p.charId : getDefaultPlayerMeta(idx).charId
+      }));
+    }
+
+    function getBenchPlayerIds(seats = state.seatPlayerIds) {
+      const seatSet = new Set(seats);
+      return state.players.map((_, idx) => idx).filter(id => !seatSet.has(id));
+    }
+
+    function ensureRoundIdsInSeats(r, seats) {
+      const safeSeats = sanitizeSeatPlayerIds(seats, state.players.length);
+      const pickOther = (excludeId) => {
+        const found = safeSeats.find(id => id !== excludeId);
+        return found !== undefined ? found : safeSeats[0];
+      };
+      const winnerId = safeSeats.includes(Number(r.winnerId)) ? Number(r.winnerId) : safeSeats[0];
+      const discarderId = (safeSeats.includes(Number(r.discarderId)) && Number(r.discarderId) !== winnerId)
+        ? Number(r.discarderId)
+        : pickOther(winnerId);
+      const baoPlayerId = (safeSeats.includes(Number(r.baoPlayerId)) && Number(r.baoPlayerId) !== winnerId)
+        ? Number(r.baoPlayerId)
+        : pickOther(winnerId);
+      const falsePlayerId = safeSeats.includes(Number(r.falsePlayerId)) ? Number(r.falsePlayerId) : safeSeats[0];
+      return { winnerId, discarderId, baoPlayerId, falsePlayerId, safeSeats };
+    }
+
+    function sanitizeRounds(rounds, playerCount = 4) {
       if (!Array.isArray(rounds)) return [];
+      const count = Math.min(MAX_PLAYERS, Math.max(4, Math.trunc(Number(playerCount) || 4)));
       const valid = rounds
         .filter(r => r && typeof r === 'object')
-        .map((r, idx) => ({
-          id: String(r.id || ('r_' + idx)).slice(0, 64),
-          seq: Number.isInteger(Number(r.seq)) && Number(r.seq) >= 1 ? Number(r.seq) : (idx + 1),
-          handNo: idx + 1,
-          windLabel: String(r.windLabel || '東1').slice(0, 6),
-          mode: r.mode === 'false' ? 'false' : 'normal',
-          winnerId: Math.min(3, Math.max(0, Math.trunc(Number(r.winnerId) || 0))),
-          winType: r.winType === 'self' ? 'self' : 'discard',
-          discarderId: Math.min(3, Math.max(0, Math.trunc(Number(r.discarderId) || 0))),
-          baoEnabled: Boolean(r.baoEnabled),
-          baoPlayerId: Math.min(3, Math.max(0, Math.trunc(Number(r.baoPlayerId) || 0))),
-          fan: Math.min(10, Math.max(3, Math.trunc(Number(r.fan) || 3))),
-          falsePlayerId: Math.min(3, Math.max(0, Math.trunc(Number(r.falsePlayerId) || 0))),
-          falseAmountPerPlayer: Math.min(10000, Math.max(1, parseInt(r.falseAmountPerPlayer, 10) || 64)),
-          deltas: Array.isArray(r.deltas) && r.deltas.length === 4 ? r.deltas.map(n => Math.trunc(Number(n) || 0)) : [0, 0, 0, 0],
-          prevMeta: {
-            dealerIndex: Math.min(3, Math.max(0, Math.trunc(Number(r.prevMeta && r.prevMeta.dealerIndex) || 0))),
-            windIndex: Math.min(3, Math.max(0, Math.trunc(Number(r.prevMeta && r.prevMeta.windIndex) || 0))),
-            roundInWind: Math.min(4, Math.max(1, Math.trunc(Number(r.prevMeta && r.prevMeta.roundInWind) || 1))),
-            dealerStreak: Math.min(100, Math.max(0, Math.trunc(Number(r.prevMeta && r.prevMeta.dealerStreak) || 0)))
-          }
-        }));
+        .map((r, idx) => {
+          const rSeats = sanitizeSeatPlayerIds(r.seatPlayerIds, count);
+          const pmSeats = sanitizeSeatPlayerIds(r.prevMeta && r.prevMeta.seatPlayerIds, count);
+          const ids = ensureRoundIdsInSeats(r, rSeats);
+          const rawDeltas = Array.isArray(r.deltas) ? r.deltas : [];
+          const deltas = Array.from({ length: count }, (_, i) => Math.trunc(Number(rawDeltas[i]) || 0));
+          const rawWind = String(r.windLabel || '東1');
+          const windLabel = /^[東南西北][1-4]$/.test(rawWind) ? rawWind : '東1';
+          const safeSeq = Math.min(MAX_REV - 1, Math.max(1, Number.isInteger(Number(r.seq)) ? Number(r.seq) : (idx + 1)));
+          const safeMode = r.mode === 'false' ? 'false' : 'normal';
+          const safeWinType = r.winType === 'self' ? 'self' : 'discard';
+          return {
+            id: 'r_' + safeSeq,
+            seq: safeSeq,
+            handNo: idx + 1,
+            windLabel,
+            mode: safeMode,
+            seatPlayerIds: ids.safeSeats,
+            winnerId: ids.winnerId,
+            winType: safeWinType,
+            discarderId: ids.discarderId,
+            baoEnabled: (safeMode === 'normal' && safeWinType === 'self') ? Boolean(r.baoEnabled) : false,
+            baoPlayerId: ids.baoPlayerId,
+            fan: Math.min(10, Math.max(3, Math.trunc(Number(r.fan) || 3))),
+            falsePlayerId: ids.falsePlayerId,
+            falseAmountPerPlayer: Math.min(10000, Math.max(1, parseInt(r.falseAmountPerPlayer, 10) || 64)),
+            deltas,
+            prevMeta: {
+              dealerIndex: Math.min(3, Math.max(0, Math.trunc(Number(r.prevMeta && r.prevMeta.dealerIndex) || 0))),
+              windIndex: Math.min(3, Math.max(0, Math.trunc(Number(r.prevMeta && r.prevMeta.windIndex) || 0))),
+              roundInWind: Math.min(4, Math.max(1, Math.trunc(Number(r.prevMeta && r.prevMeta.roundInWind) || 1))),
+              dealerStreak: Math.min(100, Math.max(0, Math.trunc(Number(r.prevMeta && r.prevMeta.dealerStreak) || 0))),
+              cycleCount: Math.min(100, Math.max(1, Math.trunc(Number(r.prevMeta && r.prevMeta.cycleCount) || 1))),
+              seatPlayerIds: pmSeats
+            }
+          };
+        });
       valid.sort((a, b) => a.seq - b.seq);
       valid.forEach((r, idx) => { r.handNo = idx + 1; });
       return valid;
     }
 
     function buildRoomPayload(revNum, includeImmutable) {
+      const cleanSeats = sanitizeSeatPlayerIds(state.seatPlayerIds, state.players.length);
+      const cleanPlayers = sanitizePlayers(state.players, cleanSeats);
       const base = {
-        players: sanitizePlayers(state.players),
+        players: cleanPlayers,
+        seatPlayerIds: cleanSeats,
+        cycleCount: Math.min(100, Math.max(1, Math.trunc(Number(state.cycleCount) || 1))),
         dealerIndex: Math.min(3, Math.max(0, Math.trunc(Number(state.dealerIndex) || 0))),
         windIndex: Math.min(3, Math.max(0, Math.trunc(Number(state.windIndex) || 0))),
         roundInWind: Math.min(4, Math.max(1, Math.trunc(Number(state.roundInWind) || 1))),
         dealerStreak: Math.min(100, Math.max(0, Math.trunc(Number(state.dealerStreak) || 0))),
+        lastRoundSeq: includeImmutable ? 0 : Math.min(MAX_REV - 1, Math.max(0, Math.trunc(Number(state.lastRoundSeq) || 0))),
         rev: revNum,
         updatedAt: serverTimestamp()
       };
       if (includeImmutable) {
         base.roomCode = state.roomCode;
-        base.hostKeyHash = hostKeyHash;
       }
       return base;
     }
 
-    function buildRoundDocPayload(r) {
+    function buildRoundDocPayload(r, targetPlayerCount) {
+      const count = Math.min(MAX_PLAYERS, Math.max(4, Math.trunc(Number(targetPlayerCount) || state.players.length)));
+      const rSeats = sanitizeSeatPlayerIds(r.seatPlayerIds, count);
+      const pmSeats = sanitizeSeatPlayerIds(r.prevMeta && r.prevMeta.seatPlayerIds, count);
+      const ids = ensureRoundIdsInSeats(r, rSeats);
+      const rawDeltas = Array.isArray(r.deltas) ? r.deltas : [];
+      const deltas = Array.from({ length: count }, (_, i) => (
+        ids.safeSeats.includes(i) ? Math.trunc(Number(rawDeltas[i]) || 0) : 0
+      ));
+      const rawWind = String(r.windLabel || '東1');
+      const windLabel = /^[東南西北][1-4]$/.test(rawWind) ? rawWind : '東1';
+      const safeSeq = Math.min(MAX_REV - 1, Math.max(1, Math.trunc(Number(r.seq) || 1)));
+      const safeMode = r.mode === 'false' ? 'false' : 'normal';
+      const safeWinType = r.winType === 'self' ? 'self' : 'discard';
       return {
-        id: String(r.id).slice(0, 64),
-        seq: Math.min(10000, Math.max(1, Math.trunc(Number(r.seq) || 1))),
-        windLabel: String(r.windLabel || '東1').slice(0, 6),
-        mode: r.mode === 'false' ? 'false' : 'normal',
-        winnerId: Math.min(3, Math.max(0, Math.trunc(Number(r.winnerId) || 0))),
-        winType: r.winType === 'self' ? 'self' : 'discard',
-        discarderId: Math.min(3, Math.max(0, Math.trunc(Number(r.discarderId) || 0))),
-        baoEnabled: Boolean(r.baoEnabled),
-        baoPlayerId: Math.min(3, Math.max(0, Math.trunc(Number(r.baoPlayerId) || 0))),
+        id: 'r_' + safeSeq,
+        seq: safeSeq,
+        windLabel,
+        mode: safeMode,
+        seatPlayerIds: ids.safeSeats,
+        winnerId: ids.winnerId,
+        winType: safeWinType,
+        discarderId: ids.discarderId,
+        baoEnabled: (safeMode === 'normal' && safeWinType === 'self') ? Boolean(r.baoEnabled) : false,
+        baoPlayerId: ids.baoPlayerId,
         fan: Math.min(10, Math.max(3, Math.trunc(Number(r.fan) || 3))),
-        falsePlayerId: Math.min(3, Math.max(0, Math.trunc(Number(r.falsePlayerId) || 0))),
+        falsePlayerId: ids.falsePlayerId,
         falseAmountPerPlayer: Math.min(10000, Math.max(1, parseInt(r.falseAmountPerPlayer, 10) || 64)),
-        deltas: Array.isArray(r.deltas) && r.deltas.length === 4 ? r.deltas.map(n => Math.trunc(Number(n) || 0)) : [0, 0, 0, 0],
+        deltas,
         prevMeta: {
           dealerIndex: Math.min(3, Math.max(0, Math.trunc(Number(r.prevMeta && r.prevMeta.dealerIndex) || 0))),
           windIndex: Math.min(3, Math.max(0, Math.trunc(Number(r.prevMeta && r.prevMeta.windIndex) || 0))),
           roundInWind: Math.min(4, Math.max(1, Math.trunc(Number(r.prevMeta && r.prevMeta.roundInWind) || 1))),
-          dealerStreak: Math.min(100, Math.max(0, Math.trunc(Number(r.prevMeta && r.prevMeta.dealerStreak) || 0)))
+          dealerStreak: Math.min(100, Math.max(0, Math.trunc(Number(r.prevMeta && r.prevMeta.dealerStreak) || 0))),
+          cycleCount: Math.min(100, Math.max(1, Math.trunc(Number(r.prevMeta && r.prevMeta.cycleCount) || 1))),
+          seatPlayerIds: pmSeats
         },
         createdAt: serverTimestamp()
       };
     }
 
+    function canMutateAsHost(extraRevs = 1) {
+      if (!isRealHost || state.role !== 'host') return false;
+      const projectedBase = Math.max(currentRev, 1) + pendingWrites;
+      if ((currentRev > 0 || pendingWrites > 0) && projectedBase + extraRevs > MAX_REV) {
+        showToast(`此房間已達 ${MAX_REV} 次修改上限，請撳「重開新局」`);
+        return false;
+      }
+      return true;
+    }
+
     function syncRoomState(options = {}) {
       const { isCreate = false, addRounds = [], deleteRoundIds = [] } = options;
-      if (!isRealHost || !state.hostKey || !hostKeyHash) return Promise.resolve();
+      if (!isRealHost || !state.hostKey) return Promise.resolve();
       const capturedEpoch = syncEpoch;
+      const capturedGen = queueGen;
       const capturedRoomCode = state.roomCode;
       const capturedHostKey = state.hostKey;
-      const capturedHash = hostKeyHash;
       const snapshotPayload = buildRoomPayload(0, isCreate);
-      const capturedAdds = addRounds.map(r => buildRoundDocPayload(r));
+      const capturedAdds = addRounds.map(r => buildRoundDocPayload(r, snapshotPayload.players.length));
       const capturedDeletes = [...deleteRoundIds];
       pendingWrites += 1;
 
       syncQueue = syncQueue.then(async () => {
         try {
-          if (capturedEpoch !== syncEpoch || capturedRoomCode !== state.roomCode) return;
+          const isStillValidJob = () => (
+            isRealHost
+            && capturedEpoch === syncEpoch
+            && capturedGen === queueGen
+            && capturedRoomCode === state.roomCode
+          );
+          if (!isStillValidJob()) return;
           if (!isCreate && currentRev === 0) {
             await initialSnapshotPromise;
           }
-          if (capturedEpoch !== syncEpoch || capturedRoomCode !== state.roomCode) return;
-          const effectiveCreate = isCreate || currentRev === 0;
-          const nextRev = effectiveCreate ? 1 : currentRev + 1;
-          snapshotPayload.rev = nextRev;
-          snapshotPayload.updatedAt = serverTimestamp();
-          if (effectiveCreate) {
-            snapshotPayload.roomCode = capturedRoomCode;
-            snapshotPayload.hostKeyHash = capturedHash;
-          }
-
-          const batch = writeBatch(db);
-          const proofRef = doc(db, 'room_proofs', `${capturedRoomCode}_${nextRev}`);
+          if (!isStillValidJob()) return;
           const roomRef = doc(db, 'rooms', capturedRoomCode);
-          batch.set(proofRef, {
-            roomId: capturedRoomCode,
-            rev: nextRev,
-            hostKey: capturedHostKey,
-            createdAt: serverTimestamp()
-          });
-          if (effectiveCreate) {
-            batch.set(roomRef, snapshotPayload);
-          } else {
-            batch.update(roomRef, snapshotPayload);
+          const secretRef = doc(db, 'room_secrets', capturedRoomCode);
+          let effectiveCreate = isCreate || currentRev === 0;
+          let justInitializedRoom = false;
+          let initPrevMeta = null;
+          const rollbackOptimisticAdds = (prevMeta, minSeq = null) => {
+            const dropFromSeq = minSeq !== null
+              ? minSeq
+              : (capturedAdds.length > 0 ? Math.min(...capturedAdds.map(r => r.seq || 1)) : null);
+            if (dropFromSeq !== null) {
+              state.rounds = state.rounds.filter(r => (r.seq || 0) < dropFromSeq);
+              state.rounds.forEach((r, i) => { r.handNo = i + 1; });
+            }
+            state.lastRoundSeq = state.rounds.reduce((m, r) => Math.max(m, r.seq || 0), 0);
+            if (prevMeta) {
+              state.seatPlayerIds = sanitizeSeatPlayerIds(prevMeta.seatPlayerIds, state.players.length);
+              applySeatLabels();
+              state.dealerIndex = prevMeta.dealerIndex;
+              state.windIndex = prevMeta.windIndex;
+              state.roundInWind = prevMeta.roundInWind;
+              state.dealerStreak = prevMeta.dealerStreak;
+              state.cycleCount = prevMeta.cycleCount;
+            }
+            queueGen += 1;
+          };
+          if (!isCreate && currentRev === 0 && (capturedAdds.length > 0 || capturedDeletes.length > 0 || state.rounds.length > 0)) {
+            if (capturedDeletes.length > 0 || capturedAdds.length !== 1 || capturedAdds[0].seq !== 1) {
+              const isNonRoundOrDelete = capturedAdds.length === 0 || capturedDeletes.length > 0;
+              if (capturedAdds.length > 0) {
+                rollbackOptimisticAdds(null);
+                renderAll();
+              } else {
+                queueGen += 1;
+              }
+              const seqErr = new Error('INIT_SEQ_MISMATCH');
+              seqErr.code = 'init-seq-mismatch';
+              seqErr.userMessage = isNonRoundOrDelete
+                ? '開房尚未完成雲端同步，請檢查網絡後撳「重連」再操作'
+                : '離線第 1 鋪尚未同步，請檢查網絡後撳「重連」再記錄';
+              throw seqErr;
+            }
+            const pm = capturedAdds[0].prevMeta;
+            initPrevMeta = pm;
+            const initHash = await getOtpForRev(capturedHostKey, 1);
+            if (!isStillValidJob()) return;
+            const initSeats = sanitizeSeatPlayerIds(pm.seatPlayerIds, snapshotPayload.players.length);
+            const initBatch = writeBatch(db);
+            initBatch.set(secretRef, {
+              activeHash: initHash,
+              rev: 1,
+              updatedAt: serverTimestamp()
+            });
+            initBatch.set(roomRef, {
+              roomCode: capturedRoomCode,
+              players: sanitizePlayers(snapshotPayload.players, initSeats),
+              seatPlayerIds: initSeats,
+              cycleCount: pm.cycleCount,
+              dealerIndex: pm.dealerIndex,
+              windIndex: pm.windIndex,
+              roundInWind: pm.roundInWind,
+              dealerStreak: pm.dealerStreak,
+              lastRoundSeq: 0,
+              rev: 1,
+              updatedAt: serverTimestamp()
+            });
+            try {
+              await initBatch.commit();
+            } catch (initErr) {
+              if (capturedEpoch === syncEpoch && capturedRoomCode === state.roomCode) {
+                rollbackOptimisticAdds(initPrevMeta, 1);
+                syncStatus = 'error';
+                updateSyncStatusUi();
+                renderAll();
+                showToast('開房雲端同步失敗，請檢查網絡後撳「重連」再記錄');
+              }
+              return;
+            }
+            if (!isStillValidJob()) return;
+            currentRev = 1;
+            justInitializedRoom = true;
+            effectiveCreate = false;
           }
-          for (const rPayload of capturedAdds) {
-            const roundRef = doc(db, 'rooms', capturedRoomCode, 'rounds', rPayload.id);
-            batch.set(roundRef, rPayload);
+          if (!effectiveCreate && currentRev >= MAX_REV) {
+            showToast(`此房間已達 ${MAX_REV} 次修改上限，請撳「重開新局」`);
+            return;
           }
-          for (const rid of capturedDeletes) {
-            const roundRef = doc(db, 'rooms', capturedRoomCode, 'rounds', rid);
-            batch.delete(roundRef);
+          const nextRev = effectiveCreate ? 1 : currentRev + 1;
+          const runCommitAttempt = async (revToUse) => {
+            if (revToUse > MAX_REV) {
+              const limErr = new Error('MAX_REV_REACHED');
+              limErr.code = 'max-rev';
+              throw limErr;
+            }
+            const activeHash = await getOtpForRev(capturedHostKey, revToUse);
+            if (!isStillValidJob()) {
+              const abortErr = new Error('QUEUE_CANCELLED');
+              abortErr.code = 'queue-cancelled';
+              throw abortErr;
+            }
+            snapshotPayload.rev = revToUse;
+            snapshotPayload.updatedAt = serverTimestamp();
+            if (effectiveCreate) {
+              snapshotPayload.roomCode = capturedRoomCode;
+              snapshotPayload.lastRoundSeq = 0;
+            }
+            const batch = writeBatch(db);
+            if (effectiveCreate) {
+              batch.set(secretRef, {
+                activeHash,
+                rev: 1,
+                updatedAt: serverTimestamp()
+              });
+              batch.set(roomRef, snapshotPayload);
+            } else {
+              batch.update(secretRef, {
+                activeHash,
+                rev: revToUse,
+                updatedAt: serverTimestamp()
+              });
+              batch.update(roomRef, snapshotPayload);
+            }
+            for (const rPayload of capturedAdds) {
+              const roundRef = doc(db, 'rooms', capturedRoomCode, 'rounds', rPayload.id);
+              batch.set(roundRef, rPayload);
+            }
+            for (const rid of capturedDeletes) {
+              const roundRef = doc(db, 'rooms', capturedRoomCode, 'rounds', rid);
+              batch.delete(roundRef);
+            }
+            await batch.commit();
+            return revToUse;
+          };
+
+          let committedRev = nextRev;
+          try {
+            committedRev = await runCommitAttempt(nextRev);
+          } catch (firstErr) {
+            if (firstErr && firstErr.code === 'queue-cancelled') {
+              return;
+            }
+            if (firstErr && firstErr.code === 'max-rev') {
+              showToast(`此房間已達 ${MAX_REV} 次修改上限，請撳「重開新局」`);
+              return;
+            }
+            if (justInitializedRoom && capturedEpoch === syncEpoch && capturedRoomCode === state.roomCode) {
+              rollbackOptimisticAdds(initPrevMeta, 1);
+              syncStatus = 'error';
+              updateSyncStatusUi();
+              renderAll();
+              showToast('第 1 鋪同步未完成，房間已建立，請重新記錄');
+              return;
+            }
+            if (!effectiveCreate && firstErr && firstErr.code === 'permission-denied' && isStillValidJob()) {
+              let freshSnap = null;
+              try {
+                freshSnap = await getDoc(roomRef);
+              } catch (readErr) {
+                throw readErr;
+              }
+              if (!isStillValidJob()) return;
+              if (freshSnap && freshSnap.exists()) {
+                const freshData = freshSnap.data();
+                const freshRev = Math.trunc(Number(freshData.rev) || 0);
+                const freshSeq = Math.trunc(Number(freshData.lastRoundSeq) || 0);
+                if (freshRev >= MAX_REV) {
+                  rollbackOptimisticAdds(null);
+                  hydrateStateFromRoomData(freshData, freshRev);
+                  syncStatus = 'connected';
+                  updateSyncStatusUi();
+                  renderAll();
+                  showToast(`此房間已達 ${MAX_REV} 次修改上限，請撳「重開新局」`);
+                  return;
+                }
+                if (freshRev >= nextRev) {
+                  const r0 = capturedAdds.length === 1 ? capturedAdds[0] : null;
+                  const freshPlayerLen = Array.isArray(freshData.players) ? freshData.players.length : 4;
+                  const freshSeats = sanitizeSeatPlayerIds(freshData.seatPlayerIds, freshPlayerLen);
+                  const canRetry = Boolean(r0)
+                    && capturedDeletes.length === 0
+                    && freshSeq === r0.seq - 1
+                    && freshPlayerLen === snapshotPayload.players.length
+                    && JSON.stringify(freshSeats) === JSON.stringify(r0.prevMeta.seatPlayerIds)
+                    && JSON.stringify(sanitizePlayers(freshData.players, freshSeats)) === JSON.stringify(snapshotPayload.players)
+                    && Math.trunc(Number(freshData.dealerIndex) || 0) === r0.prevMeta.dealerIndex
+                    && Math.trunc(Number(freshData.windIndex) || 0) === r0.prevMeta.windIndex
+                    && Math.trunc(Number(freshData.roundInWind) || 1) === r0.prevMeta.roundInWind
+                    && Math.trunc(Number(freshData.dealerStreak) || 0) === r0.prevMeta.dealerStreak
+                    && Math.trunc(Number(freshData.cycleCount) || 1) === r0.prevMeta.cycleCount;
+                  if (canRetry) {
+                    try {
+                      committedRev = await runCommitAttempt(freshRev + 1);
+                    } catch (retryErr) {
+                      if (retryErr && retryErr.code === 'queue-cancelled') return;
+                      throw retryErr;
+                    }
+                  } else {
+                    queueGen += 1;
+                    hydrateStateFromRoomData(freshData, freshRev);
+                    latestRemoteRounds = null;
+                    let roundsSynced = false;
+                    try {
+                      const rq = query(collection(db, 'rooms', capturedRoomCode, 'rounds'), orderBy('seq', 'asc'), limit(MAX_REV));
+                      const rSnap = await getDocs(rq);
+                      if (capturedEpoch !== syncEpoch || capturedRoomCode !== state.roomCode) return;
+                      state.rounds = sanitizeRounds(rSnap.docs.map(d => d.data()), state.players.length);
+                      roundsSynced = true;
+                    } catch (_) {
+                      state.rounds = state.rounds.filter(r => (r.seq || 0) <= state.lastRoundSeq);
+                      state.rounds.forEach((r, i) => { r.handNo = i + 1; });
+                    }
+                    syncStatus = roundsSynced ? 'connected' : 'error';
+                    updateSyncStatusUi();
+                    renderAll();
+                    showToast(roundsSynced
+                      ? '其他裝置已更新牌局，已自動同步最新狀態'
+                      : '其他裝置已更新牌局，回合資料同步失敗，請撳「重連」');
+                    return;
+                  }
+                } else {
+                  throw firstErr;
+                }
+              } else {
+                throw firstErr;
+              }
+            } else {
+              throw firstErr;
+            }
           }
-          await batch.commit();
-          if (capturedEpoch === syncEpoch && capturedRoomCode === state.roomCode) {
-            currentRev = nextRev;
+          if (isStillValidJob()) {
+            currentRev = committedRev;
             syncStatus = 'connected';
             updateSyncStatusUi();
           }
         } catch (err) {
-          syncStatus = 'error';
-          updateSyncStatusUi();
-          handleFirestoreError(err, isCreate ? 'create' : 'update', 'rooms/' + capturedRoomCode);
+          if (err && err.code === 'queue-cancelled') return;
+          if (err && err.code === 'init-seq-mismatch' && capturedEpoch === syncEpoch && capturedRoomCode === state.roomCode) {
+            syncStatus = 'error';
+            updateSyncStatusUi();
+            showToast(err.userMessage || '離線第 1 鋪尚未同步，請檢查網絡後撳「重連」再記錄');
+          } else if (err && err.code === 'permission-denied' && capturedEpoch === syncEpoch && capturedRoomCode === state.roomCode) {
+            if (currentRev === 0) {
+              syncStatus = 'error';
+              updateSyncStatusUi();
+              showToast('開房雲端同步失敗，請檢查網絡後撳「重連」');
+            } else {
+              isRealHost = false;
+              queueGen += 1;
+              state.role = 'viewer';
+              state.hostKey = '';
+              renderAll();
+              showToast('雲端憑證或版本衝突，請撳「房主重連」重新同步');
+            }
+          } else if (capturedEpoch === syncEpoch && capturedRoomCode === state.roomCode) {
+            syncStatus = 'error';
+            updateSyncStatusUi();
+            handleFirestoreError(err, isCreate ? 'create' : 'update', 'rooms/' + capturedRoomCode);
+          }
         } finally {
-          pendingWrites = Math.max(0, pendingWrites - 1);
-          if (pendingWrites === 0 && latestRemoteRounds !== null && capturedEpoch === syncEpoch) {
-            state.rounds = latestRemoteRounds;
-            latestRemoteRounds = null;
-            renderAll();
+          if (capturedEpoch === syncEpoch && capturedRoomCode === state.roomCode) {
+            pendingWrites = Math.max(0, pendingWrites - 1);
+            if (pendingWrites === 0 && latestRemoteRounds !== null) {
+              state.rounds = sanitizeRounds(latestRemoteRounds, state.players.length);
+              latestRemoteRounds = null;
+              renderAll();
+            }
           }
         }
       });
@@ -1215,7 +1796,158 @@
       return syncQueue;
     }
 
+    async function verifyHostKeyViaProofBatch(candidateKey) {
+      if (!candidateKey || !/^HOST-[A-Z0-9]{24,64}$/.test(candidateKey)) {
+        return { ok: false, reason: 'invalid' };
+      }
+      const capturedEpoch = syncEpoch;
+      const capturedRoomCode = state.roomCode;
+      let outcome = { ok: false, reason: 'network' };
+      syncQueue = syncQueue.then(async () => {
+        try {
+          if (currentRev === 0) await initialSnapshotPromise;
+          if (capturedEpoch !== syncEpoch || capturedRoomCode !== state.roomCode || currentRev === 0) {
+            outcome = { ok: false, reason: 'network' };
+            return;
+          }
+          if (currentRev >= MAX_REV) {
+            outcome = { ok: false, reason: 'archived' };
+            return;
+          }
+          const roomRef = doc(db, 'rooms', capturedRoomCode);
+          const secretRef = doc(db, 'room_secrets', capturedRoomCode);
+          const buildPayloadFromRemote = (remoteData, revToUse) => {
+            const rCount = Array.isArray(remoteData.players) ? remoteData.players.length : 4;
+            const rSeats = sanitizeSeatPlayerIds(remoteData.seatPlayerIds, rCount);
+            return {
+              players: sanitizePlayers(remoteData.players, rSeats),
+              seatPlayerIds: rSeats,
+              cycleCount: Math.min(100, Math.max(1, Math.trunc(Number(remoteData.cycleCount) || 1))),
+              dealerIndex: Math.min(3, Math.max(0, Math.trunc(Number(remoteData.dealerIndex) || 0))),
+              windIndex: Math.min(3, Math.max(0, Math.trunc(Number(remoteData.windIndex) || 0))),
+              roundInWind: Math.min(4, Math.max(1, Math.trunc(Number(remoteData.roundInWind) || 1))),
+              dealerStreak: Math.min(100, Math.max(0, Math.trunc(Number(remoteData.dealerStreak) || 0))),
+              lastRoundSeq: Math.min(MAX_REV - 1, Math.max(0, Math.trunc(Number(remoteData.lastRoundSeq) || 0))),
+              rev: revToUse,
+              updatedAt: serverTimestamp()
+            };
+          };
+          const tryVerifyWithSnap = async (snapObj) => {
+            const rData = snapObj.data();
+            const rRev = Math.trunc(Number(rData.rev) || 0);
+            if (rRev >= MAX_REV) {
+              const limErr = new Error('MAX_REV_REACHED');
+              limErr.code = 'max-rev';
+              throw limErr;
+            }
+            const revToUse = rRev + 1;
+            const activeHash = await getOtpForRev(candidateKey, revToUse);
+            if (capturedEpoch !== syncEpoch || capturedRoomCode !== state.roomCode) {
+              const cancelErr = new Error('VERIFY_CANCELLED');
+              cancelErr.code = 'queue-cancelled';
+              throw cancelErr;
+            }
+            const batch = writeBatch(db);
+            batch.update(secretRef, {
+              activeHash,
+              rev: revToUse,
+              updatedAt: serverTimestamp()
+            });
+            batch.update(roomRef, buildPayloadFromRemote(rData, revToUse));
+            await batch.commit();
+            return revToUse;
+          };
+          const firstSnap = await getDoc(roomRef);
+          if (capturedEpoch !== syncEpoch || capturedRoomCode !== state.roomCode) {
+            outcome = { ok: false, reason: 'network' };
+            return;
+          }
+          if (!firstSnap.exists()) {
+            outcome = { ok: false, reason: 'network' };
+            return;
+          }
+          const firstRev = Math.trunc(Number(firstSnap.data().rev) || 0);
+          let committedRev = firstRev + 1;
+          try {
+            committedRev = await tryVerifyWithSnap(firstSnap);
+          } catch (firstErr) {
+            if (firstErr && firstErr.code === 'max-rev') {
+              outcome = { ok: false, reason: 'archived' };
+              return;
+            }
+            if (firstErr && firstErr.code === 'permission-denied') {
+              let freshSnap = null;
+              try {
+                freshSnap = await getDoc(roomRef);
+              } catch (readErr) {
+                throw readErr;
+              }
+              if (capturedEpoch !== syncEpoch || capturedRoomCode !== state.roomCode) {
+                outcome = { ok: false, reason: 'network' };
+                return;
+              }
+              if (freshSnap && freshSnap.exists()) {
+                const freshRev = Math.trunc(Number(freshSnap.data().rev) || 0);
+                if (freshRev >= MAX_REV) {
+                  outcome = { ok: false, reason: 'archived' };
+                  return;
+                }
+                if (freshRev > firstRev) {
+                  hydrateStateFromRoomData(freshSnap.data(), freshRev);
+                  committedRev = await tryVerifyWithSnap(freshSnap);
+                } else {
+                  throw firstErr;
+                }
+              } else {
+                throw firstErr;
+              }
+            } else {
+              throw firstErr;
+            }
+          }
+          if (capturedEpoch === syncEpoch && capturedRoomCode === state.roomCode) {
+            currentRev = committedRev;
+            syncStatus = 'connected';
+            updateSyncStatusUi();
+            outcome = { ok: true, key: candidateKey };
+          } else {
+            outcome = { ok: false, reason: 'network' };
+          }
+        } catch (err) {
+          if (err && err.code === 'queue-cancelled') {
+            outcome = { ok: false, reason: 'network' };
+          } else if (err && err.code === 'max-rev') {
+            outcome = { ok: false, reason: 'archived' };
+          } else if (err && err.code === 'permission-denied') {
+            outcome = { ok: false, reason: 'invalid' };
+          } else {
+            outcome = { ok: false, reason: 'network', error: err };
+          }
+        }
+      });
+      await syncQueue;
+      return outcome;
+    }
+
+    function hydrateStateFromRoomData(data, nextRev) {
+      const rawCount = Array.isArray(data.players) ? data.players.length : 4;
+      state.seatPlayerIds = sanitizeSeatPlayerIds(data.seatPlayerIds, rawCount);
+      state.players = sanitizePlayers(data.players, state.seatPlayerIds);
+      state.cycleCount = Math.min(100, Math.max(1, Math.trunc(Number(data.cycleCount) || 1)));
+      state.dealerIndex = Math.min(3, Math.max(0, Math.trunc(Number(data.dealerIndex) || 0)));
+      state.windIndex = Math.min(3, Math.max(0, Math.trunc(Number(data.windIndex) || 0)));
+      state.roundInWind = Math.min(4, Math.max(1, Math.trunc(Number(data.roundInWind) || 1)));
+      state.dealerStreak = Math.min(100, Math.max(0, Math.trunc(Number(data.dealerStreak) || 0)));
+      state.lastRoundSeq = Math.min(MAX_REV - 1, Math.max(0, Math.trunc(Number(data.lastRoundSeq) || 0)));
+      state.rounds = sanitizeRounds(state.rounds, state.players.length);
+      currentRev = Number(nextRev) || currentRev;
+    }
+
     function subscribeRoom(roomCode) {
+      if (resolveInitialSnapshot) {
+        resolveInitialSnapshot();
+        resolveInitialSnapshot = null;
+      }
       if (roomUnsub) {
         roomUnsub();
         roomUnsub = null;
@@ -1229,7 +1961,7 @@
         resolveInitialSnapshot = resolve;
       });
       const roomRef = doc(db, 'rooms', roomCode);
-      roomUnsub = onSnapshot(roomRef, (snap) => {
+      roomUnsub = onSnapshot(roomRef, async (snap) => {
         if (capturedEpoch !== syncEpoch) return;
         if (resolveInitialSnapshot) {
           resolveInitialSnapshot();
@@ -1237,23 +1969,29 @@
         }
         if (snap.exists()) {
           const data = snap.data();
-          if (isRealHost && data.hostKeyHash && hostKeyHash && data.hostKeyHash !== hostKeyHash) {
-            isRealHost = false;
-            state.role = 'viewer';
-            state.hostKey = '';
-            showToast('本機密鑰與此房間不符，已鎖定為唯讀觀戰');
-          }
           if (!isRealHost || (pendingWrites === 0 && (Number(data.rev) || 0) >= currentRev)) {
-            state.players = sanitizePlayers(data.players);
-            state.dealerIndex = Math.min(3, Math.max(0, Math.trunc(Number(data.dealerIndex) || 0)));
-            state.windIndex = Math.min(3, Math.max(0, Math.trunc(Number(data.windIndex) || 0)));
-            state.roundInWind = Math.min(4, Math.max(1, Math.trunc(Number(data.roundInWind) || 1)));
-            state.dealerStreak = Math.min(100, Math.max(0, Math.trunc(Number(data.dealerStreak) || 0)));
-            currentRev = Number(data.rev) || currentRev;
-            if (data.hostKeyHash) hostKeyHash = data.hostKeyHash;
+            hydrateStateFromRoomData(data, data.rev);
             syncStatus = 'connected';
             updateSyncStatusUi();
             renderAll();
+          }
+          if (pendingFragmentHostKey && !isRealHost) {
+            const keyToTry = pendingFragmentHostKey;
+            pendingFragmentHostKey = '';
+            const res = await verifyHostKeyViaProofBatch(keyToTry);
+            if (capturedEpoch !== syncEpoch) return;
+            if (res.ok) {
+              isRealHost = true;
+              state.hostKey = res.key;
+              state.role = 'host';
+              saveHostCredentials(roomCode, res.key);
+              renderAll();
+              showToast('已透過備份連結自動恢復房主權限！');
+            } else if (res.reason === 'archived') {
+              showToast(`此房間已達 ${MAX_REV} 次修改上限，請重開新局`);
+            } else if (res.reason === 'invalid') {
+              showToast('備份連結密鑰不符，已鎖定為唯讀觀戰');
+            }
           }
         } else {
           if (isRealHost) {
@@ -1278,12 +2016,10 @@
         handleFirestoreError(err, 'get', 'rooms/' + roomCode);
       });
 
-      const roundsQuery = query(collection(db, 'rooms', roomCode, 'rounds'), orderBy('seq', 'asc'));
+      const roundsQuery = query(collection(db, 'rooms', roomCode, 'rounds'), orderBy('seq', 'asc'), limit(MAX_REV));
       roundsUnsub = onSnapshot(roundsQuery, (qs) => {
         if (capturedEpoch !== syncEpoch) return;
-        const hydrated = sanitizeRounds(qs.docs.map(d => d.data()));
-        const maxSeq = hydrated.reduce((m, r) => Math.max(m, r.seq || 0), 0);
-        nextRoundSeq = Math.max(nextRoundSeq, maxSeq + 1);
+        const hydrated = sanitizeRounds(qs.docs.map(d => d.data()), state.players.length);
         if (!isRealHost || pendingWrites === 0) {
           state.rounds = hydrated;
           latestRemoteRounds = null;
@@ -1319,11 +2055,11 @@
     // 2. CORE CALCULATIONS & ANALYTICS
     // ==============================
     function computeAnalytics() {
-      const totals = [0, 0, 0, 0];
-      const historySeries = [[0], [0], [0], [0]];
+      const nPlayers = state.players.length;
+      const totals = Array(nPlayers).fill(0);
+      const historySeries = Array.from({ length: nPlayers }, () => [0]);
       const fanCounts = { 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 };
-      // h2h[i][j] = net money player i won from player j
-      const h2h = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+      const h2h = Array.from({ length: nPlayers }, () => Array(nPlayers).fill(0));
       const stats = state.players.map(() => ({
         wins: 0,
         selfDraws: 0,
@@ -1338,36 +2074,40 @@
       let totalPotTurnover = 0;
 
       for (const r of state.rounds) {
-        for (let i = 0; i < 4; i++) {
-          totals[i] += r.deltas[i];
+        const rSeats = sanitizeSeatPlayerIds(r.seatPlayerIds, nPlayers);
+        for (let i = 0; i < nPlayers; i++) {
+          const d = Number(r.deltas && r.deltas[i]) || 0;
+          totals[i] += d;
           historySeries[i].push(totals[i]);
-          if (r.deltas[i] > 0) totalPotTurnover += r.deltas[i];
+          if (d > 0) totalPotTurnover += d;
         }
 
         if (r.mode === 'normal') {
           const w = r.winnerId;
+          if (!stats[w]) continue;
           stats[w].wins += 1;
           stats[w].totalFanWon += r.fan;
           if (fanCounts[r.fan] !== undefined) fanCounts[r.fan] += 1;
-          if (r.deltas[w] > stats[w].biggestWin) stats[w].biggestWin = r.deltas[w];
+          const wDelta = Number(r.deltas && r.deltas[w]) || 0;
+          if (wDelta > stats[w].biggestWin) stats[w].biggestWin = wDelta;
 
           if (r.winType === 'self') {
             stats[w].selfDraws += 1;
             totalSelfDraws += 1;
             const base = PAYOUT_TABLE[r.fan] || 8;
-            if (r.baoEnabled && typeof r.baoPlayerId === 'number') {
+            if (r.baoEnabled && typeof r.baoPlayerId === 'number' && h2h[w][r.baoPlayerId] !== undefined) {
               const b = r.baoPlayerId;
               h2h[w][b] += base * 1.5;
               h2h[b][w] -= base * 1.5;
             } else {
-              for (let p = 0; p < 4; p++) {
-                if (p !== w) {
-                  h2h[w][p] += base / 2;
-                  h2h[p][w] -= base / 2;
+              for (const pid of rSeats) {
+                if (pid !== w && h2h[w][pid] !== undefined) {
+                  h2h[w][pid] += base / 2;
+                  h2h[pid][w] -= base / 2;
                 }
               }
             }
-          } else if (r.winType === 'discard' && typeof r.discarderId === 'number') {
+          } else if (r.winType === 'discard' && typeof r.discarderId === 'number' && stats[r.discarderId]) {
             const l = r.discarderId;
             stats[l].discardsGiven += 1;
             totalDiscards += 1;
@@ -1375,13 +2115,13 @@
             h2h[w][l] += base;
             h2h[l][w] -= base;
           }
-        } else if (r.mode === 'false') {
+        } else if (r.mode === 'false' && stats[r.falsePlayerId]) {
           const f = r.falsePlayerId;
           stats[f].falseWins += 1;
-          for (let p = 0; p < 4; p++) {
-            if (p !== f) {
-              h2h[p][f] += r.falseAmountPerPlayer;
-              h2h[f][p] -= r.falseAmountPerPlayer;
+          for (const pid of rSeats) {
+            if (pid !== f && h2h[pid][f] !== undefined) {
+              h2h[pid][f] += r.falseAmountPerPlayer;
+              h2h[f][pid] -= r.falseAmountPerPlayer;
             }
           }
         }
@@ -1391,13 +2131,15 @@
     }
 
     function computeCurrentFormDeltas() {
-      const deltas = [0, 0, 0, 0];
+      const nPlayers = state.players.length;
+      const seats = sanitizeSeatPlayerIds(state.seatPlayerIds, nPlayers);
+      const deltas = Array(nPlayers).fill(0);
       if (formState.mode === 'normal') {
         const base = PAYOUT_TABLE[formState.fan] || 8;
         const w = formState.winnerId;
         if (formState.winType === 'discard') {
           const l = formState.discarderId;
-          if (w !== l) {
+          if (w !== l && seats.includes(w) && seats.includes(l)) {
             deltas[w] = base;
             deltas[l] = -base;
           }
@@ -1405,21 +2147,23 @@
           const perPlayer = base / 2;
           if (formState.baoEnabled) {
             const b = formState.baoPlayerId;
-            if (b !== w) {
+            if (b !== w && seats.includes(w) && seats.includes(b)) {
               deltas[w] = perPlayer * 3;
               deltas[b] = -perPlayer * 3;
             }
-          } else {
-            for (let i = 0; i < 4; i++) {
-              deltas[i] = i === w ? perPlayer * 3 : -perPlayer;
+          } else if (seats.includes(w)) {
+            for (const pid of seats) {
+              deltas[pid] = pid === w ? perPlayer * 3 : -perPlayer;
             }
           }
         }
       } else {
-        const amt = Math.min(10000, Math.max(1, parseInt(formState.falseAmountPerPlayer, 10) || 1));
+        const amt = Math.min(10000, Math.max(1, parseInt(formState.falseAmountPerPlayer, 10) || 64));
         const f = formState.falsePlayerId;
-        for (let i = 0; i < 4; i++) {
-          deltas[i] = i === f ? -amt * 3 : amt;
+        if (seats.includes(f)) {
+          for (const pid of seats) {
+            deltas[pid] = pid === f ? -amt * 3 : amt;
+          }
         }
       }
       return deltas;
@@ -1525,8 +2269,14 @@
       }
       const switchToHostBtn = document.getElementById('switchToHostBtn');
       if (switchToHostBtn) switchToHostBtn.classList.toggle('hidden', !isRealHost);
+      const reclaimHostBtn = document.getElementById('reclaimHostBtn');
+      if (reclaimHostBtn) reclaimHostBtn.classList.toggle('hidden', isRealHost);
+      const viewerTableReclaimBtn = document.getElementById('viewerTableReclaimBtn');
+      if (viewerTableReclaimBtn) viewerTableReclaimBtn.classList.toggle('hidden', isRealHost);
       const previewViewerBtn = document.getElementById('previewViewerFromShareBtn');
       if (previewViewerBtn) previewViewerBtn.classList.toggle('hidden', !isRealHost);
+      const copyBackupBtn = document.getElementById('copyHostBackupLinkBtn');
+      if (copyBackupBtn) copyBackupBtn.classList.toggle('hidden', !(isRealHost && isHost));
 
       // Tabs
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -1539,7 +2289,16 @@
       });
       document.getElementById('historyCountBadge').textContent = state.rounds.length;
 
-      // Center Hub Wind & Round Info
+      // Center Hub Wind, Cycle & Round Info
+      const cycleBadge = document.getElementById('cycleBadge');
+      if (cycleBadge) {
+        if (state.cycleCount > 1) {
+          cycleBadge.textContent = `第 ${state.cycleCount} 雀`;
+          cycleBadge.classList.remove('hidden');
+        } else {
+          cycleBadge.classList.add('hidden');
+        }
+      }
       const windCircle = WINDS[state.windIndex];
       const windSeat = WINDS[(state.roundInWind - 1) % 4];
       document.getElementById('roundStatusText').textContent = `${windCircle}圈${windSeat}風`;
@@ -1553,30 +2312,38 @@
       }
 
       // Host-only controls
+      document.getElementById('openAddPlayerBtn').classList.toggle('hidden', !isHost || state.players.length >= MAX_PLAYERS);
       document.getElementById('loadDemoBtn').classList.toggle('hidden', !isHost || state.rounds.length > 0);
       document.getElementById('editPlayersBtn').classList.toggle('hidden', !isHost);
+      const playerCountPill = document.getElementById('playerCountPill');
+      if (playerCountPill) {
+        playerCountPill.textContent = `${state.players.length}人`;
+        playerCountPill.classList.toggle('hidden', state.players.length <= 4);
+      }
       document.getElementById('nextDealerBtn').classList.toggle('hidden', !isHost);
       document.getElementById('hostPrimaryActions').classList.toggle('hidden', !isHost);
       document.getElementById('viewerTableHint').classList.toggle('hidden', isHost);
       document.getElementById('resetGameBtn').classList.toggle('hidden', !isHost);
       document.getElementById('undoBtn').disabled = state.rounds.length === 0;
 
-      // 4-Seat Mahjong Cross Table Slots (3=Top 北, 1=Bottom 南, 2=Left 西, 0=Right 東)
-      state.players.forEach((p, idx) => {
-        const slot = document.getElementById('seatSlot' + idx);
-        if (!slot) return;
-        const bal = totals[idx];
+      // 4-Seat Mahjong Cross Table Slots driven by seatPlayerIds (0=Right 東, 1=Bottom 南, 2=Left 西, 3=Top 北)
+      state.seatPlayerIds = sanitizeSeatPlayerIds(state.seatPlayerIds, state.players.length);
+      state.seatPlayerIds.forEach((pid, seatIdx) => {
+        const slot = document.getElementById('seatSlot' + seatIdx);
+        const p = state.players[pid];
+        if (!slot || !p) return;
+        const bal = totals[pid] || 0;
         const ch = getPlayerChar(p);
-        const isDealer = idx === state.dealerIndex;
+        const isDealer = seatIdx === state.dealerIndex;
         const balColor = bal > 0 ? 'text-emerald-300' : bal < 0 ? 'text-rose-400' : 'text-slate-200';
         const cardClass = isDealer ? 'liquid-card-dealer' : 'liquid-card';
         const openTag = isHost
-          ? `<button type="button" data-win-player="${idx}" class="seat-win-btn ${cardClass} appearance-none relative h-full w-full min-h-0 rounded-[18px] sm:rounded-[24px] px-1.5 py-1.5 sm:p-3 flex flex-col items-center justify-between text-center transition duration-200 cursor-pointer active:scale-[0.96] hover:border-amber-300/70 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 group" title="直接撳入「${escapeHtml(p.name)}」食糊資料">`
+          ? `<button type="button" data-win-player="${pid}" class="seat-win-btn ${cardClass} appearance-none relative h-full w-full min-h-0 rounded-[18px] sm:rounded-[24px] px-1.5 py-1.5 sm:p-3 flex flex-col items-center justify-between text-center transition duration-200 cursor-pointer active:scale-[0.96] hover:border-amber-300/70 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 group" title="直接撳入「${escapeHtml(p.name)}」食糊資料">`
           : `<div class="${cardClass} relative h-full w-full min-h-0 rounded-[18px] sm:rounded-[24px] px-1.5 py-1.5 sm:p-3 flex flex-col items-center justify-between text-center transition duration-200">`;
         const closeTag = isHost ? `</button>` : `</div>`;
         slot.innerHTML = `
           ${openTag}
-            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-white/15 border border-white/20 text-[11px] font-bold text-white/90 leading-none">${p.seat}</span>
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-white/15 border border-white/20 text-[11px] font-bold text-white/90 leading-none">${WINDS[seatIdx]}</span>
             ${isDealer ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-amber-400 text-emerald-950 font-black text-[11px] leading-none shadow">莊</span>' : ''}
             <div class="relative shrink-0 mt-0.5">
               <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-10 h-10 sm:w-14 sm:h-14 rounded-2xl object-cover ring-2 ${isDealer ? 'ring-amber-300/90' : 'ring-white/30'} shadow-lg group-hover:scale-105 transition" />
@@ -1589,6 +2356,31 @@
           ${closeTag}
         `;
       });
+
+      // Resting bench players (5th–8th) in bottom corners
+      const benchPids = getBenchPlayerIds();
+      const leftBench = document.getElementById('benchSlotLeft');
+      const rightBench = document.getElementById('benchSlotRight');
+      const renderBenchChip = (pid) => {
+        const p = state.players[pid];
+        if (!p) return '';
+        const ch = getPlayerChar(p);
+        const bal = totals[pid] || 0;
+        const balCls = bal > 0 ? 'text-emerald-300' : bal < 0 ? 'text-rose-400' : 'text-slate-300';
+        const tag = isHost ? 'button' : 'div';
+        const extraAttr = isHost ? `type="button" data-bench-swap="${pid}" title="撳「${escapeHtml(p.name)}」換人落場"` : '';
+        return `
+          <${tag} ${extraAttr} class="bench-swap-btn liquid-sub max-w-full rounded-xl px-1.5 py-1 flex items-center gap-1 text-left ${isHost ? 'cursor-pointer hover:border-amber-300/60 active:scale-[0.97]' : ''}">
+            <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-6 h-6 rounded-md object-cover shrink-0 border border-white/25" />
+            <div class="min-w-0 leading-none">
+              <div class="text-[11px] font-bold text-white truncate max-w-[54px] sm:max-w-[84px]">${escapeHtml(p.name)}</div>
+              <div class="text-[10px] font-mono tabular-nums mt-0.5 ${balCls}">休 ${formatMoney(bal)}</div>
+            </div>
+          </${tag}>
+        `;
+      };
+      if (leftBench) leftBench.innerHTML = benchPids.filter((_, i) => i % 2 === 0).map(renderBenchChip).join('');
+      if (rightBench) rightBench.innerHTML = benchPids.filter((_, i) => i % 2 === 1).map(renderBenchChip).join('');
 
       // Recent Feed (1 compact 13px row on mobile, up to 2 on sm+)
       const recentEl = document.getElementById('recentFeed');
@@ -1650,9 +2442,9 @@
       let text = '';
       let badge = '';
       if (r.mode === 'normal') {
-        const wName = escapeHtml(state.players[r.winnerId].name);
+        const wName = escapeHtml((state.players[r.winnerId] || state.players[0]).name);
         if (r.winType === 'discard') {
-          const lName = escapeHtml(state.players[r.discarderId].name);
+          const lName = escapeHtml((state.players[r.discarderId] || state.players[0]).name);
           text = `<strong class="text-white">${wName}</strong> 食 <strong class="text-rose-300">${lName}</strong>`;
           badge = `<span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/35 text-[12px] font-bold shrink-0">${r.fan}番 $${PAYOUT_TABLE[r.fan]}</span>`;
         } else {
@@ -1736,8 +2528,9 @@
       // H2H Matrix
       let maxTransfer = 0;
       let atmText = '暫未有對戰紀錄';
-      for (let i = 0; i < 4; i++) {
-        for (let j = 0; j < 4; j++) {
+      const nPlayers = state.players.length;
+      for (let i = 0; i < nPlayers; i++) {
+        for (let j = 0; j < nPlayers; j++) {
           if (i !== j && h2h[i][j] > maxTransfer) {
             maxTransfer = h2h[i][j];
             atmText = `🏧 最大提款機：${state.players[j].name} 輸咗 $${maxTransfer} 俾 ${state.players[i].name}`;
@@ -1828,9 +2621,9 @@
       let headline = '';
       let badge = '';
       if (r.mode === 'normal') {
-        const wName = escapeHtml(state.players[r.winnerId].name);
+        const wName = escapeHtml((state.players[r.winnerId] || state.players[0]).name);
         if (r.winType === 'discard') {
-          const lName = escapeHtml(state.players[r.discarderId].name);
+          const lName = escapeHtml((state.players[r.discarderId] || state.players[0]).name);
           headline = `<strong class="text-white">${wName}</strong> 食 <strong class="text-rose-300">${lName}</strong> 出銃`;
           badge = `<span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/35 text-[11px] font-bold">${r.fan}番 · $${PAYOUT_TABLE[r.fan]}</span>`;
         } else {
@@ -1844,8 +2637,11 @@
         badge = `<span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/40 text-[11px] font-bold">每家 $${r.falseAmountPerPlayer}</span>`;
       }
 
-      const deltasHtml = state.players.map((p, i) => {
-        const d = r.deltas[i];
+      const rSeats = sanitizeSeatPlayerIds(r.seatPlayerIds, state.players.length);
+      const deltasHtml = rSeats.map(pid => {
+        const p = state.players[pid];
+        if (!p) return '';
+        const d = Number(r.deltas && r.deltas[pid]) || 0;
         const cls = d > 0 ? 'text-emerald-300 font-bold' : d < 0 ? 'text-rose-400 font-semibold' : 'text-slate-400';
         return `<div class="text-[11px] truncate">${escapeHtml(p.name)} <span class="${cls}">${formatMoney(d)}</span></div>`;
       }).join('');
@@ -1948,9 +2744,18 @@
     // 5. MODALS RENDERING (RECORD, CHARACTERS, THEMES)
     // ==============================
     function renderRecordModal() {
+      const seats = sanitizeSeatPlayerIds(state.seatPlayerIds, state.players.length);
+      const dealerPid = seats[state.dealerIndex];
+      const safeIds = ensureRoundIdsInSeats(formState, seats);
+      formState.winnerId = safeIds.winnerId;
+      formState.discarderId = safeIds.discarderId;
+      formState.baoPlayerId = safeIds.baoPlayerId;
+      formState.falsePlayerId = safeIds.falsePlayerId;
+
       const isNormal = formState.mode === 'normal';
-      const activeIdx = isNormal ? formState.winnerId : formState.falsePlayerId;
-      const activePlayer = state.players[activeIdx] || state.players[0];
+      const activePid = isNormal ? formState.winnerId : formState.falsePlayerId;
+      const activeSeatIdx = seats.indexOf(activePid);
+      const activePlayer = state.players[activePid] || state.players[0];
       const activeChar = getPlayerChar(activePlayer);
       const avatarEl = document.getElementById('recordWinnerAvatar');
       if (avatarEl) {
@@ -1963,7 +2768,8 @@
       }
       const seatBadgeEl = document.getElementById('recordWinnerSeatBadge');
       if (seatBadgeEl) {
-        seatBadgeEl.textContent = `${activePlayer.seat}${activeIdx === state.dealerIndex ? '·莊' : ''}`;
+        const seatLabel = activeSeatIdx >= 0 ? WINDS[activeSeatIdx] : activePlayer.seat;
+        seatBadgeEl.textContent = `${seatLabel}${activePid === dealerPid ? '·莊' : ''}`;
         seatBadgeEl.className = `px-1.5 py-0.5 rounded border text-[11px] font-bold shrink-0 leading-none ${
           isNormal ? 'bg-amber-400/20 border-amber-300/40 text-amber-200' : 'bg-rose-500/25 border-rose-400/40 text-rose-200'
         }`;
@@ -1984,14 +2790,12 @@
       document.getElementById('falseWinFields').classList.toggle('hidden', isNormal);
 
       if (isNormal) {
-        if (formState.discarderId === formState.winnerId) formState.discarderId = (formState.winnerId + 1) % 4;
-        if (formState.baoPlayerId === formState.winnerId) formState.baoPlayerId = (formState.winnerId + 1) % 4;
-
-        document.getElementById('winnerChoices').innerHTML = state.players.map((p, idx) => {
-          const active = idx === formState.winnerId;
-          return `<button type="button" data-winner="${idx}" class="winner-btn min-h-[40px] py-1.5 px-2.5 rounded-xl text-[13px] font-bold border transition cursor-pointer flex items-center justify-between gap-1.5 ${
+        document.getElementById('winnerChoices').innerHTML = seats.map((pid, sIdx) => {
+          const p = state.players[pid];
+          const active = pid === formState.winnerId;
+          return `<button type="button" data-winner="${pid}" class="winner-btn min-h-[40px] py-1.5 px-2.5 rounded-xl text-[13px] font-bold border transition cursor-pointer flex items-center justify-between gap-1.5 ${
             active ? 'bg-amber-400 text-emerald-950 border-amber-300' : 'bg-[#081713] text-emerald-100 border-emerald-800 hover:border-emerald-600'
-          }"><div class="flex items-center gap-1.5 min-w-0"><img src="${getPlayerChar(p).img}" alt="" class="w-5 h-5 rounded-full object-cover shrink-0" /><span class="truncate">${escapeHtml(p.name)}</span></div><span class="text-[11px] opacity-80 shrink-0">${p.seat}${idx === state.dealerIndex ? '·莊' : ''}</span></button>`;
+          }"><div class="flex items-center gap-1.5 min-w-0"><img src="${getPlayerChar(p).img}" alt="" class="w-5 h-5 rounded-full object-cover shrink-0" /><span class="truncate">${escapeHtml(p.name)}</span></div><span class="text-[11px] opacity-80 shrink-0">${WINDS[sIdx]}${pid === dealerPid ? '·莊' : ''}</span></button>`;
         }).join('');
 
         const isDiscard = formState.winType === 'discard';
@@ -2004,7 +2808,7 @@
         document.getElementById('discarderSection').classList.toggle('hidden', !isDiscard);
         document.getElementById('baoSection').classList.toggle('hidden', isDiscard);
 
-        const others = state.players.filter(p => p.id !== formState.winnerId);
+        const others = seats.filter(pid => pid !== formState.winnerId).map(pid => state.players[pid]);
         document.getElementById('discarderChoices').innerHTML = others.map(p => {
           const active = p.id === formState.discarderId;
           return `<button type="button" data-discarder="${p.id}" class="discarder-btn min-h-[40px] py-1.5 px-2 rounded-xl text-[13px] font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 truncate ${
@@ -2033,9 +2837,10 @@
 
         document.getElementById('advanceDealerCheckbox').checked = formState.advanceDealer;
       } else {
-        document.getElementById('falsePlayerChoices').innerHTML = state.players.map((p, idx) => {
-          const active = idx === formState.falsePlayerId;
-          return `<button type="button" data-false-player="${idx}" class="false-player-btn min-h-[40px] py-1.5 px-3 rounded-xl text-[13px] font-bold border transition cursor-pointer ${
+        document.getElementById('falsePlayerChoices').innerHTML = seats.map(pid => {
+          const p = state.players[pid];
+          const active = pid === formState.falsePlayerId;
+          return `<button type="button" data-false-player="${pid}" class="false-player-btn min-h-[40px] py-1.5 px-3 rounded-xl text-[13px] font-bold border transition cursor-pointer ${
             active ? 'bg-rose-500 text-white border-rose-400' : 'bg-[#081713] text-emerald-100 border-emerald-800'
           }">${escapeHtml(p.name)}</button>`;
         }).join('');
@@ -2050,8 +2855,9 @@
       }
 
       const deltas = computeCurrentFormDeltas();
-      document.getElementById('deltaPreview').innerHTML = state.players.map((p, i) => {
-        const d = deltas[i];
+      document.getElementById('deltaPreview').innerHTML = seats.map(pid => {
+        const p = state.players[pid];
+        const d = deltas[pid] || 0;
         const cls = d > 0 ? 'text-emerald-300' : d < 0 ? 'text-rose-400' : 'text-slate-500';
         return `
           <div class="bg-[#0e241d] rounded-lg p-1.5">
@@ -2062,11 +2868,13 @@
       }).join('');
     }
 
-    function openRecordModal(preselectedPlayerIdx = null) {
+    function openRecordModal(preselectedPlayerId = null) {
       if (!isRealHost || state.role !== 'host') return;
-      const hasPreselected = typeof preselectedPlayerIdx === 'number' && preselectedPlayerIdx >= 0 && preselectedPlayerIdx < 4;
-      const winnerId = hasPreselected ? preselectedPlayerIdx : state.dealerIndex;
-      const defaultOther = (winnerId + 1) % 4;
+      const seats = sanitizeSeatPlayerIds(state.seatPlayerIds, state.players.length);
+      const dealerPid = seats[state.dealerIndex];
+      const hasPreselected = typeof preselectedPlayerId === 'number' && seats.includes(preselectedPlayerId);
+      const winnerId = hasPreselected ? preselectedPlayerId : dealerPid;
+      const defaultOther = seats.find(id => id !== winnerId) ?? seats[0];
       formState = {
         mode: 'normal',
         winnerId,
@@ -2075,7 +2883,7 @@
         baoEnabled: false,
         baoPlayerId: defaultOther,
         fan: 3,
-        advanceDealer: winnerId !== state.dealerIndex,
+        advanceDealer: winnerId !== dealerPid,
         falsePlayerId: winnerId,
         falseAmountPerPlayer: 64
       };
@@ -2095,13 +2903,20 @@
     function renderSetupPlayersList() {
       const listEl = document.getElementById('setupPlayersList');
       if (!listEl) return;
+      const addBenchBtn = document.getElementById('setupAddBenchBtn');
+      if (addBenchBtn) addBenchBtn.classList.toggle('hidden', setupPlayers.length >= MAX_PLAYERS);
+      const passInp = document.getElementById('setupHostPasscodeInput');
+      if (passInp && passInp.value !== setupHostPasscode) passInp.value = setupHostPasscode;
       listEl.innerHTML = setupPlayers.map((p, idx) => {
         const ch = getPlayerChar(p);
+        const def = getDefaultPlayerMeta(idx);
         const isFirstDealer = idx === 0;
+        const seatText = idx < 4 ? WINDS[idx] : '後備';
+        const isExtra = idx >= 4;
         return `
-          <div class="${isFirstDealer ? 'liquid-card-dealer' : 'liquid-card'} rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex items-center gap-2.5 sm:gap-3">
+          <div class="${isFirstDealer ? 'liquid-card-dealer' : 'liquid-card'} rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center gap-2.5 shrink-0">
             <button type="button" data-setup-pick-char="${idx}" class="setup-pick-char-btn relative shrink-0 group cursor-pointer" title="點擊揀選動漫頭像">
-              <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl object-cover ring-2 ${isFirstDealer ? 'ring-amber-300/90' : 'ring-white/30'} shadow-lg group-hover:scale-105 transition" />
+              <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover ring-2 ${isFirstDealer ? 'ring-amber-300/90' : 'ring-white/30'} shadow-lg group-hover:scale-105 transition" />
               <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-black/80 border border-white/40 text-white flex items-center justify-center shadow">
                 <i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i>
               </span>
@@ -2109,14 +2924,15 @@
             <div class="flex-1 min-w-0 space-y-1">
               <div class="flex items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="px-1.5 py-0.5 rounded bg-white/15 border border-white/25 text-[11px] font-bold text-white shrink-0">${p.seat}${isFirstDealer ? '·莊' : ''}</span>
-                  <span class="text-[13px] text-amber-200/95 font-medium truncate">${escapeHtml(ch.name)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-white/15 border border-white/25 text-[11px] font-bold text-white shrink-0">${seatText}${isFirstDealer ? '·莊' : ''}</span>
+                  <span class="text-[12px] text-amber-200/95 font-medium truncate">${escapeHtml(ch.name)}</span>
                 </div>
-                <button type="button" data-setup-pick-char="${idx}" class="setup-pick-char-btn shrink-0 min-h-[30px] px-2.5 py-1 rounded-full liquid-btn text-[12px] font-bold text-white/95 cursor-pointer">
-                  揀頭像
-                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-setup-pick-char="${idx}" class="setup-pick-char-btn min-h-[28px] px-2 py-0.5 rounded-full liquid-btn text-[11px] font-bold text-white/95 cursor-pointer">揀頭像</button>
+                  ${isExtra ? `<button type="button" data-setup-remove="${idx}" class="setup-remove-btn min-w-[28px] min-h-[28px] rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 flex items-center justify-center cursor-pointer" title="移除後備"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
               </div>
-              <input type="text" data-setup-name="${idx}" value="${escapeHtml(p.name)}" maxlength="12" placeholder="輸入${p.seat}家名（例：${DEFAULT_PLAYERS[idx].name}）" class="w-full px-2.5 py-1.5 rounded-xl bg-[#081713]/85 border border-emerald-700/75 text-white text-base sm:text-sm leading-tight placeholder:text-emerald-300/40 focus:outline-none focus:border-amber-400" />
+              <input type="text" data-setup-name="${idx}" value="${escapeHtml(p.name)}" maxlength="12" placeholder="輸入${seatText}名（例：${def.name}）" class="w-full px-2.5 py-1 rounded-xl bg-[#081713]/85 border border-emerald-700/75 text-white text-base sm:text-sm leading-tight placeholder:text-emerald-300/40 focus:outline-none focus:border-amber-400" />
             </div>
           </div>
         `;
@@ -2143,7 +2959,7 @@
       try {
         lastRoom = (localStorage.getItem(LAST_ROOM_KEY) || '').trim().toUpperCase();
         if (lastRoom && VALID_ROOM_REGEX.test(lastRoom)) {
-          hasKey = (localStorage.getItem('hostKey_' + lastRoom) || '').length >= 16;
+          hasKey = readSavedHostKey(lastRoom).length >= 24;
         }
       } catch (e) {}
       const resumeBtn = document.getElementById('welcomeResumeRoomBtn');
@@ -2165,7 +2981,7 @@
       });
     }
 
-    async function startHostedRoom(playersList) {
+    async function startHostedRoom(playersList, rawPasscode = '') {
       if (roomUnsub) {
         roomUnsub();
         roomUnsub = null;
@@ -2176,28 +2992,29 @@
       }
       syncEpoch += 1;
       currentRev = 0;
+      queueGen += 1;
       pendingWrites = 0;
-      nextRoundSeq = 1;
       latestRemoteRounds = null;
       hasAttemptedCreate = true;
       syncStatus = 'connecting';
 
-      const newRoomCode = genCode('MJ', 6);
-      const newHostKey = genHostKey();
+      const newRoomCode = genCode('MJ', 12);
+      const cleanPass = normalizeRecoveryCode(rawPasscode || setupHostPasscode || genSimplePasscode(16));
+      const newHostKey = await deriveHostKeyFromPasscode(newRoomCode, cleanPass);
       isRealHost = true;
-      hostKeyHash = await sha256Hex(newHostKey);
-      try {
-        localStorage.setItem('hostKey_' + newRoomCode, newHostKey);
-        localStorage.setItem(LAST_ROOM_KEY, newRoomCode);
-      } catch (e) {}
+      saveHostCredentials(newRoomCode, newHostKey, cleanPass);
       try {
         const nextUrl = new URL(window.location.href);
         nextUrl.searchParams.set('room', newRoomCode);
+        nextUrl.hash = '';
         window.history.replaceState(null, '', nextUrl.toString());
       } catch (e) {}
 
       state = DEFAULT_STATE(newRoomCode, newHostKey, 'host');
-      state.players = sanitizePlayers(playersList);
+      state.seatPlayerIds = [0, 1, 2, 3];
+      state.cycleCount = 1;
+      state.lastRoundSeq = 0;
+      state.players = sanitizePlayers(playersList, [0, 1, 2, 3]);
       hideWelcomeScreen();
       renderAll();
       updateSyncStatusUi();
@@ -2210,8 +3027,16 @@
       charPickerMode = mode;
       activeCharPickerPlayerIdx = playerIdx;
       activeCharFilter = '';
-      const targetPlayer = mode === 'setup' ? setupPlayers[playerIdx] : state.players[playerIdx];
-      const displayName = (targetPlayer.name || '').trim() || `${targetPlayer.seat}家（第 ${playerIdx + 1} 位）`;
+      let displayName = '新玩家';
+      if (mode === 'setup') {
+        const targetPlayer = setupPlayers[playerIdx];
+        displayName = (targetPlayer.name || '').trim() || `${playerIdx < 4 ? WINDS[playerIdx] + '家' : '後備'}（第 ${playerIdx + 1} 位）`;
+      } else if (mode === 'room') {
+        const targetPlayer = state.players[playerIdx];
+        displayName = (targetPlayer.name || '').trim() || `${targetPlayer.seat}（第 ${playerIdx + 1} 位）`;
+      } else {
+        displayName = (document.getElementById('newPlayerNameInput').value || '').trim() || '新玩家';
+      }
       document.getElementById('charPickerTitle').textContent = `幫「${displayName}」揀動漫角色（${ASSETS.characters.length} 位任揀）`;
       document.getElementById('charSearchInput').value = '';
       renderCharPickerGrid('');
@@ -2226,8 +3051,9 @@
         }`;
       });
       const q = query.trim().toLowerCase();
-      const targetList = charPickerMode === 'setup' ? setupPlayers : state.players;
-      const currentCharId = targetList[activeCharPickerPlayerIdx].charId;
+      let currentCharId = newPlayerCharId;
+      if (charPickerMode === 'setup') currentCharId = setupPlayers[activeCharPickerPlayerIdx].charId;
+      else if (charPickerMode === 'room') currentCharId = state.players[activeCharPickerPlayerIdx].charId;
       const list = ASSETS.characters.filter(c =>
         (!activeCharFilter || c.series === activeCharFilter) &&
         (!q || c.name.toLowerCase().includes(q) || c.series.toLowerCase().includes(q) || (c.keywords || '').toLowerCase().includes(q))
@@ -2251,19 +3077,154 @@
       }).join('');
     }
 
+    function openPlayersModal(tab = 'swap', opts = {}) {
+      if (!isRealHost || state.role !== 'host') return;
+      const { fourWindsCompleted = false, preselectToken = null } = opts;
+      playersModalTab = tab;
+      playersModalFourWinds = Boolean(fourWindsCompleted);
+      draftSeatPlayerIds = [...sanitizeSeatPlayerIds(state.seatPlayerIds, state.players.length)];
+      swapSelectedToken = preselectToken;
+      if (tab === 'roster' && state.players.length < MAX_PLAYERS) {
+        const def = getDefaultPlayerMeta(state.players.length);
+        newPlayerCharId = def.charId;
+        newPlayerTargetSeat = 'bench';
+        const inp = document.getElementById('newPlayerNameInput');
+        if (inp) inp.value = '';
+      }
+      renderPlayersModal();
+      document.getElementById('playersModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPlayersModal() {
+      const isSwap = playersModalTab === 'swap';
+      document.getElementById('playersTabSwapBtn').className = `min-h-[38px] py-1.5 rounded-lg text-[13px] font-bold transition cursor-pointer ${
+        isSwap ? 'bg-amber-400 text-emerald-950' : 'text-emerald-200 hover:text-white'
+      }`;
+      document.getElementById('playersTabRosterBtn').className = `min-h-[38px] py-1.5 rounded-lg text-[13px] font-bold transition cursor-pointer ${
+        !isSwap ? 'bg-amber-400 text-emerald-950' : 'text-emerald-200 hover:text-white'
+      }`;
+      document.getElementById('playersSwapPane').classList.toggle('hidden', !isSwap);
+      document.getElementById('playersRosterPane').classList.toggle('hidden', isSwap);
+
+      const banner = document.getElementById('fourWindsBanner');
+      if (banner) banner.classList.toggle('hidden', !playersModalFourWinds);
+      const resetCb = document.getElementById('resetCycleOnSwapCheckbox');
+      if (resetCb && playersModalFourWinds) resetCb.checked = true;
+
+      // Render mini compass swap grid
+      draftSeatPlayerIds.forEach((pid, sIdx) => {
+        const el = document.getElementById('swapSeat' + sIdx);
+        const p = state.players[pid];
+        if (!el || !p) return;
+        const ch = getPlayerChar(p);
+        const token = 'seat:' + sIdx;
+        const selected = swapSelectedToken === token;
+        el.innerHTML = `
+          <button type="button" data-swap-token="${token}" class="swap-token-btn w-full h-full min-h-[76px] rounded-2xl p-1.5 flex flex-col items-center justify-center gap-1 border transition cursor-pointer ${
+            selected
+              ? 'bg-amber-400/25 border-amber-300 ring-2 ring-amber-300/80 scale-[1.03]'
+              : 'bg-[#081713] border-emerald-700/80 hover:border-amber-300/60'
+          }">
+            <div class="flex items-center gap-1">
+              <span class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold text-amber-200 leading-none">${WINDS[sIdx]}</span>
+            </div>
+            <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-8 h-8 rounded-lg object-cover ring-1 ring-white/30" />
+            <span class="text-[12px] font-bold text-white truncate max-w-full leading-tight">${escapeHtml(p.name)}</span>
+          </button>
+        `;
+      });
+
+      const benchPids = getBenchPlayerIds(draftSeatPlayerIds);
+      const benchEl = document.getElementById('swapBenchList');
+      const jumpBtn = document.getElementById('jumpToAddPlayerBtn');
+      if (jumpBtn) jumpBtn.classList.toggle('hidden', state.players.length >= MAX_PLAYERS);
+      if (benchEl) {
+        if (benchPids.length === 0) {
+          benchEl.innerHTML = `<span class="text-[12px] text-emerald-300/65">暫未有後備玩家，撳右上「+ 新增玩家」可加第 5–8 人</span>`;
+        } else {
+          benchEl.innerHTML = benchPids.map(pid => {
+            const p = state.players[pid];
+            const ch = getPlayerChar(p);
+            const token = 'bench:' + pid;
+            const selected = swapSelectedToken === token;
+            return `
+              <button type="button" data-swap-token="${token}" class="swap-token-btn min-h-[38px] px-2.5 py-1 rounded-xl border flex items-center gap-1.5 transition cursor-pointer ${
+                selected
+                  ? 'bg-amber-400/25 border-amber-300 ring-2 ring-amber-300/80'
+                  : 'bg-[#0f261f] border-emerald-700/80 hover:border-amber-300/60'
+              }">
+                <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-6 h-6 rounded-md object-cover" />
+                <span class="text-[12px] font-bold text-white">${escapeHtml(p.name)}</span>
+                <span class="text-[10px] text-emerald-300/80">休</span>
+              </button>
+            `;
+          }).join('');
+        }
+      }
+
+      // Render Add Player + Full Roster pane
+      const isFull = state.players.length >= MAX_PLAYERS;
+      document.getElementById('addNewPlayerBox').classList.toggle('hidden', isFull);
+      document.getElementById('rosterFullNotice').classList.toggle('hidden', !isFull);
+      document.getElementById('rosterCountText').textContent = `${state.players.length} / ${MAX_PLAYERS} 人`;
+      const newCh = CHAR_MAP[newPlayerCharId] || ASSETS.characters[0];
+      document.getElementById('newPlayerAvatarImg').src = newCh.img;
+      document.getElementById('newPlayerAvatarImg').alt = newCh.name;
+      const targets = [
+        { val: 'bench', label: '放後備' },
+        { val: '0', label: '換東' },
+        { val: '1', label: '換南' },
+        { val: '2', label: '換西' },
+        { val: '3', label: '換北' }
+      ];
+      document.getElementById('newPlayerTargetSeats').innerHTML = targets.map(t => {
+        const active = String(newPlayerTargetSeat) === t.val;
+        return `<button type="button" data-new-target="${t.val}" class="new-target-btn min-h-[34px] rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+          active ? 'bg-amber-400 text-emerald-950 border-amber-300' : 'bg-[#0f261f] text-emerald-200 border-emerald-800 hover:border-emerald-500'
+        }">${t.label}</button>`;
+      }).join('');
+      renderPlayersModalInputs();
+    }
+
     function renderPlayersModalInputs() {
       document.getElementById('playerNameInputs').innerHTML = state.players.map((p, idx) => {
         const ch = getPlayerChar(p);
+        const sIdx = state.seatPlayerIds.indexOf(idx);
+        const label = sIdx >= 0 ? WINDS[sIdx] : '休';
         return `
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-emerald-900 border border-emerald-700 text-xs font-bold text-amber-300 flex items-center justify-center shrink-0">${p.seat}</span>
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg ${sIdx >= 0 ? 'bg-emerald-900 border-emerald-700 text-amber-300' : 'bg-slate-900 border-slate-700 text-slate-300'} border text-xs font-bold flex items-center justify-center shrink-0">${label}</span>
             <button type="button" data-modal-pick-char="${idx}" class="modal-pick-char-btn shrink-0 relative cursor-pointer" title="揀選動漫角色">
-              <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-10 h-10 rounded-xl object-cover border-2 border-amber-400/70 hover:scale-105 transition" />
+              <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-9 h-9 rounded-xl object-cover border-2 border-amber-400/70 hover:scale-105 transition" />
             </button>
-            <input type="text" data-player-input="${idx}" value="${escapeHtml(p.name)}" maxlength="12" class="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-[#081713] border border-emerald-700 text-white text-base sm:text-sm focus:outline-none focus:border-amber-400" />
+            <input type="text" data-player-input="${idx}" value="${escapeHtml(p.name)}" maxlength="12" class="flex-1 min-w-0 min-h-[40px] px-3 py-1.5 rounded-xl bg-[#081713] border border-emerald-700 text-white text-base sm:text-sm focus:outline-none focus:border-amber-400" />
           </div>
         `;
       }).join('');
+    }
+
+    function openHostAuthModal() {
+      if (isRealHost) return;
+      document.getElementById('hostAuthRoomCode').textContent = state.roomCode;
+      document.getElementById('hostAuthInput').value = '';
+      document.getElementById('hostAuthInput').type = 'password';
+      document.getElementById('hostAuthError').classList.add('hidden');
+      document.getElementById('hostAuthError').textContent = '';
+      document.getElementById('hostAuthModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        const inp = document.getElementById('hostAuthInput');
+        if (inp) inp.focus();
+      }, 120);
+    }
+
+    function reconnectRoomSync() {
+      if (!state.roomCode || !VALID_ROOM_REGEX.test(state.roomCode)) return;
+      syncStatus = 'connecting';
+      updateSyncStatusUi();
+      subscribeRoom(state.roomCode);
+      showToast('正在重新連線至雲端房間...');
     }
 
     function renderThemePicker() {
@@ -2309,11 +3270,19 @@
     function advanceDealerStep() {
       state.dealerIndex = (state.dealerIndex + 1) % 4;
       state.dealerStreak = 0;
-      if (state.roundInWind < 4) state.roundInWind += 1;
-      else {
-        state.roundInWind = 1;
-        state.windIndex = (state.windIndex + 1) % 4;
+      if (state.roundInWind < 4) {
+        state.roundInWind += 1;
+        return false;
       }
+      state.roundInWind = 1;
+      if (state.windIndex < 3) {
+        state.windIndex += 1;
+        return false;
+      }
+      state.windIndex = 0;
+      state.dealerIndex = 0;
+      state.cycleCount = Math.min(100, (state.cycleCount || 1) + 1);
+      return true;
     }
 
     // ==============================
@@ -2346,9 +3315,7 @@
 
     function toggleRole(targetRole) {
       if (!isRealHost) {
-        state.role = 'viewer';
-        renderAll();
-        showToast('只有開房房主先可以切換至編輯模式');
+        openHostAuthModal();
         return;
       }
       state.role = targetRole || (state.role === 'host' ? 'viewer' : 'host');
@@ -2357,56 +3324,79 @@
     }
     document.getElementById('roleToggleBtn').addEventListener('click', () => toggleRole());
     document.getElementById('switchToHostBtn').addEventListener('click', () => toggleRole('host'));
+    document.getElementById('reclaimHostBtn').addEventListener('click', () => openHostAuthModal());
+    document.getElementById('viewerTableReclaimBtn').addEventListener('click', () => openHostAuthModal());
 
     document.getElementById('viewAllHistoryBtn').addEventListener('click', () => { state.activeTab = 'history'; renderAll(); });
     document.getElementById('quickSettleBtn').addEventListener('click', () => { state.activeTab = 'settle'; renderAll(); });
     document.getElementById('viewerQuickStatsBtn').addEventListener('click', () => { state.activeTab = 'stats'; renderAll(); });
 
-    // Demo 6 hands loader for instant analytics testing
+    // Demo 6 hands loader for instant analytics testing (uses currently seated players)
     document.getElementById('loadDemoBtn').addEventListener('click', () => {
-      if (!isRealHost || state.role !== 'host') return;
+      if (!canMutateAsHost(6)) return;
+      if (currentRev === 0) {
+        showToast('房間尚未完成雲端建立，請等連線完成後再載入示範戰局');
+        return;
+      }
+      const seats = sanitizeSeatPlayerIds(state.seatPlayerIds, state.players.length);
+      const nPlayers = state.players.length;
       const sampleHands = [
-        { mode: 'normal', winnerId: 0, winType: 'discard', discarderId: 1, fan: 4, baoEnabled: false, baoPlayerId: 1 },
-        { mode: 'normal', winnerId: 2, winType: 'self', discarderId: 0, fan: 5, baoEnabled: false, baoPlayerId: 0 },
-        { mode: 'normal', winnerId: 3, winType: 'discard', discarderId: 1, fan: 8, baoEnabled: false, baoPlayerId: 1 },
-        { mode: 'normal', winnerId: 0, winType: 'self', discarderId: 2, fan: 6, baoEnabled: false, baoPlayerId: 2 },
-        { mode: 'normal', winnerId: 1, winType: 'discard', discarderId: 3, fan: 3, baoEnabled: false, baoPlayerId: 3 },
-        { mode: 'normal', winnerId: 2, winType: 'discard', discarderId: 1, fan: 10, baoEnabled: false, baoPlayerId: 1 }
+        { mode: 'normal', winnerId: seats[0], winType: 'discard', discarderId: seats[1], fan: 4, baoEnabled: false, baoPlayerId: seats[1] },
+        { mode: 'normal', winnerId: seats[2], winType: 'self', discarderId: seats[0], fan: 5, baoEnabled: false, baoPlayerId: seats[0] },
+        { mode: 'normal', winnerId: seats[3], winType: 'discard', discarderId: seats[1], fan: 8, baoEnabled: false, baoPlayerId: seats[1] },
+        { mode: 'normal', winnerId: seats[0], winType: 'self', discarderId: seats[2], fan: 6, baoEnabled: false, baoPlayerId: seats[2] },
+        { mode: 'normal', winnerId: seats[1], winType: 'discard', discarderId: seats[3], fan: 3, baoEnabled: false, baoPlayerId: seats[3] },
+        { mode: 'normal', winnerId: seats[2], winType: 'discard', discarderId: seats[1], fan: 10, baoEnabled: false, baoPlayerId: seats[1] }
       ];
-      const createdDemoRounds = [];
       sampleHands.forEach((h, idx) => {
         const base = PAYOUT_TABLE[h.fan];
-        const deltas = [0, 0, 0, 0];
+        const deltas = Array(nPlayers).fill(0);
         if (h.winType === 'discard') {
           deltas[h.winnerId] = base;
           deltas[h.discarderId] = -base;
         } else {
-          for (let i = 0; i < 4; i++) deltas[i] = i === h.winnerId ? base * 1.5 : -base / 2;
+          for (const pid of seats) deltas[pid] = pid === h.winnerId ? base * 1.5 : -base / 2;
         }
-        const prevMeta = { dealerIndex: state.dealerIndex, windIndex: state.windIndex, roundInWind: state.roundInWind, dealerStreak: state.dealerStreak };
+        const prevMeta = {
+          dealerIndex: state.dealerIndex,
+          windIndex: state.windIndex,
+          roundInWind: state.roundInWind,
+          dealerStreak: state.dealerStreak,
+          cycleCount: state.cycleCount,
+          seatPlayerIds: [...seats]
+        };
+        const seq = (state.lastRoundSeq || 0) + 1;
+        state.lastRoundSeq = seq;
         const roundObj = {
-          id: 'demo_' + idx + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          seq: nextRoundSeq++,
+          id: 'r_' + seq,
+          seq,
           handNo: state.rounds.length + 1,
           windLabel: `${WINDS[state.windIndex]}${state.roundInWind}`,
+          seatPlayerIds: [...seats],
           ...h,
-          falsePlayerId: 0,
+          baoEnabled: false,
+          falsePlayerId: seats[0],
           falseAmountPerPlayer: 64,
           deltas,
           prevMeta
         };
         state.rounds.push(roundObj);
-        createdDemoRounds.push(roundObj);
-        if (h.winnerId !== state.dealerIndex) advanceDealerStep();
+        if (h.winnerId !== seats[state.dealerIndex]) advanceDealerStep();
         else state.dealerStreak += 1;
+        syncRoomState({ addRounds: [roundObj] });
       });
       renderAll();
-      syncRoomState({ addRounds: createdDemoRounds });
       showToast('已載入 6 鋪示範戰局，去「數據統計」睇圖表！');
     });
 
-    // Click winning player directly on Cross Table to open floating win popup
+    // Click winning player directly on Cross Table OR bench chip to swap
     document.getElementById('playersGrid').addEventListener('click', (e) => {
+      const benchBtn = e.target.closest('.bench-swap-btn');
+      if (benchBtn && isRealHost && state.role === 'host') {
+        const pid = Number(benchBtn.getAttribute('data-bench-swap'));
+        openPlayersModal('swap', { preselectToken: 'bench:' + pid });
+        return;
+      }
       const btn = e.target.closest('.seat-win-btn');
       if (!btn || !isRealHost || state.role !== 'host') return;
       openRecordModal(Number(btn.getAttribute('data-win-player')));
@@ -2439,11 +3429,18 @@
         showToast(`已揀選「${CHAR_MAP[cid].name}」`);
         return;
       }
+      if (charPickerMode === 'newPlayer') {
+        newPlayerCharId = cid;
+        document.getElementById('charPickerModal').classList.add('hidden');
+        renderPlayersModal();
+        showToast(`新玩家已揀選「${CHAR_MAP[cid].name}」`);
+        return;
+      }
       if (!isRealHost || state.role !== 'host') return;
       state.players[activeCharPickerPlayerIdx].charId = cid;
       document.getElementById('charPickerModal').classList.add('hidden');
       if (!document.getElementById('playersModal').classList.contains('hidden')) {
-        renderPlayersModalInputs();
+        renderPlayersModal();
       }
       renderAll();
       syncRoomState();
@@ -2475,22 +3472,33 @@
       showToast(tid === 'none' ? '已切換經典純色牌桌' : `已切換背景：${THEME_MAP[tid].name}`);
     });
 
-    // Manual next dealer & Undo
+    // Manual next dealer & Undo (auto-prompts seat shuffle after 4 winds)
     document.getElementById('nextDealerBtn').addEventListener('click', () => {
-      if (!isRealHost || state.role !== 'host') return;
-      advanceDealerStep();
+      if (!canMutateAsHost(1)) return;
+      const finishedFourWinds = advanceDealerStep();
       renderAll();
       syncRoomState();
-      showToast(`已流局過莊：${state.players[state.dealerIndex].name} 做莊`);
+      if (finishedFourWinds) {
+        openPlayersModal('swap', { fourWindsCompleted: true });
+        showToast('已完成 4 圈！請選擇是否執位或換人');
+      } else {
+        const dealerPid = state.seatPlayerIds[state.dealerIndex];
+        showToast(`已流局過莊：${state.players[dealerPid].name} 做莊`);
+      }
     });
     document.getElementById('undoBtn').addEventListener('click', () => {
-      if (!isRealHost || state.role !== 'host' || state.rounds.length === 0) return;
+      if (!canMutateAsHost(1) || state.rounds.length === 0) return;
       const last = state.rounds.pop();
       if (last && last.prevMeta) {
         state.dealerIndex = last.prevMeta.dealerIndex;
         state.windIndex = last.prevMeta.windIndex;
         state.roundInWind = last.prevMeta.roundInWind;
         state.dealerStreak = last.prevMeta.dealerStreak;
+        if (last.prevMeta.cycleCount) state.cycleCount = last.prevMeta.cycleCount;
+        if (Array.isArray(last.prevMeta.seatPlayerIds)) {
+          state.seatPlayerIds = sanitizeSeatPlayerIds(last.prevMeta.seatPlayerIds, state.players.length);
+          applySeatLabels();
+        }
       }
       renderAll();
       syncRoomState({ deleteRoundIds: last && last.id ? [last.id] : [] });
@@ -2499,7 +3507,7 @@
 
     document.getElementById('fullHistoryList').addEventListener('click', (e) => {
       const btn = e.target.closest('.delete-round-btn');
-      if (!btn || !isRealHost || state.role !== 'host') return;
+      if (!btn || !canMutateAsHost(1)) return;
       const id = btn.getAttribute('data-delete-round');
       state.rounds = state.rounds.filter(r => r.id !== id);
       state.rounds.forEach((r, i) => { r.handNo = i + 1; });
@@ -2536,7 +3544,8 @@
       if (!btn) return;
       formState.winnerId = Number(btn.getAttribute('data-winner'));
       formState.falsePlayerId = formState.winnerId;
-      formState.advanceDealer = formState.winnerId !== state.dealerIndex;
+      const dealerPid = state.seatPlayerIds[state.dealerIndex];
+      formState.advanceDealer = formState.winnerId !== dealerPid;
       recordWinnerPickerOpen = false;
       renderRecordModal();
     });
@@ -2576,90 +3585,360 @@
     });
 
     document.getElementById('confirmRecordBtn').addEventListener('click', () => {
-      if (!isRealHost || state.role !== 'host') return;
-      if (formState.mode === 'normal') {
-        if (formState.winType === 'discard' && formState.discarderId === formState.winnerId) {
-          formState.discarderId = (formState.winnerId + 1) % 4;
-        }
-        if (formState.winType === 'self' && formState.baoEnabled && formState.baoPlayerId === formState.winnerId) {
-          formState.baoPlayerId = (formState.winnerId + 1) % 4;
-        }
-      }
+      if (!canMutateAsHost(1)) return;
+      const preRoundSeats = [...sanitizeSeatPlayerIds(state.seatPlayerIds, state.players.length)];
+      const safeIds = ensureRoundIdsInSeats(formState, preRoundSeats);
+      formState.winnerId = safeIds.winnerId;
+      formState.discarderId = safeIds.discarderId;
+      formState.baoPlayerId = safeIds.baoPlayerId;
+      formState.falsePlayerId = safeIds.falsePlayerId;
+      const dealerPid = preRoundSeats[state.dealerIndex];
       const deltas = computeCurrentFormDeltas();
-      const prevMeta = { dealerIndex: state.dealerIndex, windIndex: state.windIndex, roundInWind: state.roundInWind, dealerStreak: state.dealerStreak };
+      const prevMeta = {
+        dealerIndex: state.dealerIndex,
+        windIndex: state.windIndex,
+        roundInWind: state.roundInWind,
+        dealerStreak: state.dealerStreak,
+        cycleCount: state.cycleCount,
+        seatPlayerIds: [...preRoundSeats]
+      };
+      const seq = (state.lastRoundSeq || 0) + 1;
+      state.lastRoundSeq = seq;
       const newRound = {
-        id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        seq: nextRoundSeq++,
+        id: 'r_' + seq,
+        seq,
         handNo: state.rounds.length + 1,
         windLabel: `${WINDS[state.windIndex]}${state.roundInWind}`,
+        seatPlayerIds: [...preRoundSeats],
         mode: formState.mode,
-        winnerId: formState.winnerId,
+        winnerId: safeIds.winnerId,
         winType: formState.winType,
-        discarderId: formState.discarderId,
-        baoEnabled: formState.baoEnabled,
-        baoPlayerId: formState.baoPlayerId,
+        discarderId: safeIds.discarderId,
+        baoEnabled: (formState.mode === 'normal' && formState.winType === 'self') ? Boolean(formState.baoEnabled) : false,
+        baoPlayerId: safeIds.baoPlayerId,
         fan: formState.fan,
-        falsePlayerId: formState.falsePlayerId,
+        falsePlayerId: safeIds.falsePlayerId,
         falseAmountPerPlayer: Math.min(10000, Math.max(1, parseInt(formState.falseAmountPerPlayer, 10) || 64)),
         deltas,
         prevMeta
       };
       state.rounds.push(newRound);
+      let finishedFourWinds = false;
       if (formState.mode === 'normal') {
-        if (formState.advanceDealer) advanceDealerStep();
-        else if (formState.winnerId === state.dealerIndex) state.dealerStreak += 1;
+        if (formState.advanceDealer) finishedFourWinds = advanceDealerStep();
+        else if (safeIds.winnerId === dealerPid) state.dealerStreak += 1;
       }
       document.getElementById('recordModal').classList.add('hidden');
       renderAll();
       syncRoomState({ addRounds: [newRound] });
-      showToast('已入數並同步至房間');
+      if (finishedFourWinds) {
+        openPlayersModal('swap', { fourWindsCompleted: true });
+        showToast('已完成 4 圈！可立即執位或換人');
+      } else {
+        showToast('已入數並同步至房間');
+      }
     });
 
-    // Players Modal
-    document.getElementById('editPlayersBtn').addEventListener('click', () => {
-      if (!isRealHost || state.role !== 'host') return;
-      renderPlayersModalInputs();
-      document.getElementById('playersModal').classList.remove('hidden');
+    // Players Modal (Seat Swap / Shuffle / Substitute / Add 5th-8th Player)
+    document.getElementById('openAddPlayerBtn').addEventListener('click', () => openPlayersModal('roster'));
+    document.getElementById('editPlayersBtn').addEventListener('click', () => openPlayersModal('swap'));
+    document.getElementById('playersTabSwapBtn').addEventListener('click', () => {
+      playersModalTab = 'swap';
+      renderPlayersModal();
     });
+    document.getElementById('playersTabRosterBtn').addEventListener('click', () => {
+      playersModalTab = 'roster';
+      renderPlayersModal();
+    });
+    document.getElementById('jumpToAddPlayerBtn').addEventListener('click', () => {
+      playersModalTab = 'roster';
+      renderPlayersModal();
+      setTimeout(() => {
+        const inp = document.getElementById('newPlayerNameInput');
+        if (inp) inp.focus();
+      }, 60);
+    });
+    document.getElementById('playersSwapPane').addEventListener('click', (e) => {
+      const btn = e.target.closest('.swap-token-btn');
+      if (!btn) return;
+      const token = btn.getAttribute('data-swap-token');
+      if (!swapSelectedToken) {
+        swapSelectedToken = token;
+        renderPlayersModal();
+        return;
+      }
+      if (swapSelectedToken === token) {
+        swapSelectedToken = null;
+        renderPlayersModal();
+        return;
+      }
+      const [tA, vA] = swapSelectedToken.split(':');
+      const [tB, vB] = token.split(':');
+      const nA = Number(vA), nB = Number(vB);
+      if (tA === 'seat' && tB === 'seat') {
+        const tmp = draftSeatPlayerIds[nA];
+        draftSeatPlayerIds[nA] = draftSeatPlayerIds[nB];
+        draftSeatPlayerIds[nB] = tmp;
+      } else if (tA === 'seat' && tB === 'bench') {
+        draftSeatPlayerIds[nA] = nB;
+      } else if (tA === 'bench' && tB === 'seat') {
+        draftSeatPlayerIds[nB] = nA;
+      }
+      swapSelectedToken = null;
+      renderPlayersModal();
+    });
+    document.getElementById('randomShuffleSeatsBtn').addEventListener('click', () => {
+      const pool = [...draftSeatPlayerIds];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = cryptoRandomInt(i + 1);
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      draftSeatPlayerIds = pool;
+      swapSelectedToken = null;
+      renderPlayersModal();
+      showToast('已隨機執位，撳「確認執位 / 換人」套用');
+    });
+    document.getElementById('rotateSeatsCwBtn').addEventListener('click', () => {
+      // Clockwise around compass: Right(東0)->Bottom(南1)->Left(西2)->Top(北3)->Right(東0)
+      const [eId, sId, wId, nId] = draftSeatPlayerIds;
+      draftSeatPlayerIds = [nId, eId, sId, wId];
+      swapSelectedToken = null;
+      renderPlayersModal();
+      showToast('已順風轉位，撳「確認執位 / 換人」套用');
+    });
+    document.getElementById('confirmSeatSwapBtn').addEventListener('click', () => {
+      if (!canMutateAsHost(1)) return;
+      state.seatPlayerIds = sanitizeSeatPlayerIds(draftSeatPlayerIds, state.players.length);
+      applySeatLabels();
+      const resetCb = document.getElementById('resetCycleOnSwapCheckbox');
+      if (resetCb && resetCb.checked) {
+        state.windIndex = 0;
+        state.roundInWind = 1;
+        state.dealerIndex = 0;
+        state.dealerStreak = 0;
+        resetCb.checked = false;
+      }
+      playersModalFourWinds = false;
+      document.getElementById('playersModal').classList.add('hidden');
+      renderAll();
+      syncRoomState();
+      showToast('已更新執位／換人並同步至房間');
+    });
+
+    document.getElementById('newPlayerAvatarBtn').addEventListener('click', () => {
+      openCharPicker(state.players.length, 'newPlayer');
+    });
+    document.getElementById('newPlayerTargetSeats').addEventListener('click', (e) => {
+      const btn = e.target.closest('.new-target-btn');
+      if (!btn) return;
+      newPlayerTargetSeat = btn.getAttribute('data-new-target');
+      renderPlayersModal();
+    });
+    document.getElementById('confirmAddPlayerBtn').addEventListener('click', () => {
+      if (!canMutateAsHost(1)) return;
+      if (state.players.length >= MAX_PLAYERS) {
+        showToast('已達最多 8 位玩家上限');
+        return;
+      }
+      const inp = document.getElementById('newPlayerNameInput');
+      const name = Array.from((inp ? inp.value : '').trim()).slice(0, 12).join('').trim();
+      if (!name) {
+        showToast('請先輸入新玩家名稱');
+        if (inp) inp.focus();
+        return;
+      }
+      const newPid = state.players.length;
+      state.players.push({
+        id: newPid,
+        name,
+        seat: '後備',
+        charId: (CHAR_MAP[newPlayerCharId] ? newPlayerCharId : getDefaultPlayerMeta(newPid).charId)
+      });
+      // Pad existing local round delta arrays to match new player count
+      state.rounds = state.rounds.map(r => ({
+        ...r,
+        deltas: Array.from({ length: state.players.length }, (_, i) => Number(r.deltas && r.deltas[i]) || 0)
+      }));
+      let replacedMsg = '（已放入後備）';
+      if (newPlayerTargetSeat !== 'bench') {
+        const sIdx = Number(newPlayerTargetSeat);
+        if (sIdx >= 0 && sIdx <= 3) {
+          const oldName = state.players[state.seatPlayerIds[sIdx]].name;
+          state.seatPlayerIds[sIdx] = newPid;
+          replacedMsg = `（已換走${WINDS[sIdx]}位「${oldName}」落後備）`;
+        }
+      }
+      applySeatLabels();
+      draftSeatPlayerIds = [...state.seatPlayerIds];
+      if (inp) inp.value = '';
+      newPlayerCharId = getDefaultPlayerMeta(state.players.length).charId;
+      newPlayerTargetSeat = 'bench';
+      renderAll();
+      renderPlayersModal();
+      syncRoomState();
+      showToast(`已新增「${name}」${replacedMsg}`);
+    });
+
     document.getElementById('playerNameInputs').addEventListener('click', (e) => {
       if (!isRealHost || state.role !== 'host') return;
       const btn = e.target.closest('.modal-pick-char-btn');
       if (!btn) return;
-      openCharPicker(Number(btn.getAttribute('data-modal-pick-char')));
+      openCharPicker(Number(btn.getAttribute('data-modal-pick-char')), 'room');
     });
     document.getElementById('closePlayersModalBtn').addEventListener('click', () => document.getElementById('playersModal').classList.add('hidden'));
     document.getElementById('savePlayersBtn').addEventListener('click', () => {
-      if (!isRealHost || state.role !== 'host') return;
+      if (!canMutateAsHost(1)) return;
       document.querySelectorAll('[data-player-input]').forEach(inp => {
         const idx = Number(inp.getAttribute('data-player-input'));
         const val = inp.value.trim();
-        if (val) state.players[idx].name = val;
+        if (val && state.players[idx]) state.players[idx].name = val;
       });
       document.getElementById('playersModal').classList.add('hidden');
       renderAll();
       syncRoomState();
-      showToast('已更新四家名單與角色');
+      showToast('已更新名單與角色');
     });
 
-    // Share Modal
+    // Share Modal & Host Passcode Display
     document.getElementById('shareRoomBtn').addEventListener('click', () => {
       document.getElementById('modalRoomCode').textContent = state.roomCode;
       document.getElementById('modalHostKey').textContent = (isRealHost && state.role === 'host')
         ? `${state.hostKey.slice(0, 9)}••••••••`
         : '（觀戰模式不顯示）';
+      const savedPass = (isRealHost && state.role === 'host') ? readSavedHostPass(state.roomCode) : '';
+      const passRow = document.getElementById('shareHostPassRow');
+      modalHostPassRevealed = false;
+      if (passRow) {
+        passRow.classList.toggle('hidden', !savedPass);
+        document.getElementById('modalHostPass').textContent = '••••••••';
+        document.getElementById('toggleModalHostPassBtn').textContent = '顯示';
+      }
       updateSyncStatusUi();
       document.getElementById('shareModal').classList.remove('hidden');
     });
+    document.getElementById('toggleModalHostPassBtn').addEventListener('click', () => {
+      const savedPass = readSavedHostPass(state.roomCode);
+      if (!savedPass) return;
+      modalHostPassRevealed = !modalHostPassRevealed;
+      document.getElementById('modalHostPass').textContent = modalHostPassRevealed ? savedPass : '••••••••';
+      document.getElementById('toggleModalHostPassBtn').textContent = modalHostPassRevealed ? '隱藏' : '顯示';
+    });
+    document.getElementById('manualReconnectBtn').addEventListener('click', () => reconnectRoomSync());
     document.getElementById('closeShareModalBtn').addEventListener('click', () => document.getElementById('shareModal').classList.add('hidden'));
     document.getElementById('copyRoomInviteBtn').addEventListener('click', () => {
       const shareUrl = getShareRoomUrl(state.roomCode);
       const invite = `🀄 港式麻雀同步計數房：${state.roomCode}\n🔗 即時觀戰連結：${shareUrl}\n規則：3番起($8) · 10番封頂($128) · 出銃全包\n（唯讀同步，由房主統一入數）`;
-      copyText(invite, '已複製房間邀請連結');
+      copyText(invite, '已複製觀戰邀請連結（不含密碼）');
+    });
+    document.getElementById('copyHostBackupLinkBtn').addEventListener('click', () => {
+      if (!isRealHost || !state.hostKey) return;
+      const backupUrl = `${getShareRoomUrl(state.roomCode)}#hostKey=${encodeURIComponent(state.hostKey)}`;
+      copyText(backupUrl, '已複製房主私人重連連結（切勿發落群組！）');
     });
     document.getElementById('previewViewerFromShareBtn').addEventListener('click', () => {
       if (!isRealHost) return;
       document.getElementById('shareModal').classList.add('hidden');
       toggleRole('viewer');
+    });
+
+    // Host Reconnect Auth Modal
+    document.getElementById('closeHostAuthModalBtn').addEventListener('click', () => {
+      document.getElementById('hostAuthModal').classList.add('hidden');
+    });
+    document.getElementById('toggleHostAuthEyeBtn').addEventListener('click', () => {
+      const inp = document.getElementById('hostAuthInput');
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    async function submitHostAuth() {
+      if (hostAuthCooldown) return;
+      const inp = document.getElementById('hostAuthInput');
+      const errEl = document.getElementById('hostAuthError');
+      const btn = document.getElementById('confirmHostAuthBtn');
+      const capturedEpoch = syncEpoch;
+      const capturedRoomCode = state.roomCode;
+      const raw = (inp ? inp.value : '').trim();
+      if (!raw) {
+        errEl.textContent = '請輸入房主重連密碼或 HOST- 私人密鑰';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = '驗證中...';
+      try {
+        const upperRaw = raw.toUpperCase();
+        const isDirectHostKey = upperRaw.startsWith('HOST-');
+        const normCode = isDirectHostKey ? '' : normalizeRecoveryCode(raw);
+        let candidateKey = '';
+        if (isDirectHostKey && /^HOST-[A-Z0-9]{24,64}$/.test(upperRaw)) {
+          candidateKey = upperRaw;
+        } else if (/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{16}$/.test(normCode)) {
+          try {
+            candidateKey = await deriveHostKeyFromPasscode(state.roomCode, normCode);
+          } catch (cryptoErr) {
+            errEl.textContent = '⚠️ ' + (cryptoErr && cryptoErr.message ? cryptoErr.message : '加密驗證失敗，請確認使用 HTTPS');
+            errEl.classList.remove('hidden');
+            return;
+          }
+        } else {
+          errEl.textContent = '❌ 格式不正確：請輸入 16 碼重連碼（可含橫線）或 HOST- 私人密鑰';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (capturedEpoch !== syncEpoch || capturedRoomCode !== state.roomCode) return;
+        const res = await verifyHostKeyViaProofBatch(candidateKey);
+        if (capturedEpoch !== syncEpoch || capturedRoomCode !== state.roomCode) return;
+        if (res.ok) {
+          isRealHost = true;
+          state.hostKey = res.key;
+          state.role = 'host';
+          saveHostCredentials(state.roomCode, res.key, isDirectHostKey ? '' : normCode);
+          document.getElementById('hostAuthModal').classList.add('hidden');
+          renderAll();
+          showToast('✅ 房主驗證成功，已恢復記分權限！');
+        } else if (res.reason === 'archived') {
+          errEl.innerHTML = `⚠️ 此房間已達 ${MAX_REV} 次修改上限，請 <a href="./" class="underline text-amber-200 font-black">返回開新房</a>`;
+          errEl.classList.remove('hidden');
+        } else if (res.reason === 'network') {
+          errEl.textContent = '⚠️ 未能連線至雲端核對重連碼，請檢查網絡後再試';
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.textContent = '❌ 重連碼不正確！觀戰玩家無法進入房主模式';
+          errEl.classList.remove('hidden');
+          hostAuthCooldown = true;
+          setTimeout(() => {
+            hostAuthCooldown = false;
+            btn.disabled = false;
+            btn.textContent = '驗證並取回房主權限';
+          }, 1500);
+          return;
+        }
+      } finally {
+        if (!hostAuthCooldown) {
+          btn.disabled = false;
+          btn.textContent = '驗證並取回房主權限';
+        }
+      }
+    }
+    document.getElementById('confirmHostAuthBtn').addEventListener('click', submitHostAuth);
+    document.getElementById('hostAuthInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitHostAuth();
+      }
+    });
+
+    // Auto-reconnect listeners when network returns or mobile wakes from background
+    window.addEventListener('online', () => {
+      if (state.roomCode && state.roomCode !== 'MJ-SYNC0000' && syncStatus !== 'connected') {
+        reconnectRoomSync();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.roomCode && state.roomCode !== 'MJ-SYNC0000' && syncStatus === 'error') {
+        reconnectRoomSync();
+      }
     });
 
     // WhatsApp Copy
@@ -2675,9 +3954,21 @@
     document.getElementById('cancelResetBtn').addEventListener('click', () => document.getElementById('resetModal').classList.add('hidden'));
     document.getElementById('confirmResetBtn').addEventListener('click', async () => {
       if (!isRealHost || state.role !== 'host') return;
-      const keepPlayers = sanitizePlayers(state.players);
+      const keepSeats = [...sanitizeSeatPlayerIds(state.seatPlayerIds, state.players.length)];
+      const keepPlayers = sanitizePlayers(state.players, keepSeats);
       const keepTheme = state.themeId;
       const keepDim = state.bgDim;
+      const savedPrevPass = normalizeRecoveryCode(readSavedHostPass(state.roomCode));
+      const hadSavedPass = Boolean(savedPrevPass);
+      const keepPass = savedPrevPass || genSimplePasscode(16);
+      const newRoomCode = genCode('MJ', 12);
+      let newHostKey = '';
+      try {
+        newHostKey = await deriveHostKeyFromPasscode(newRoomCode, keepPass);
+      } catch (cryptoErr) {
+        showToast(cryptoErr && cryptoErr.message ? cryptoErr.message : '加密驗證失敗，請確認使用 HTTPS');
+        return;
+      }
       if (roomUnsub) {
         roomUnsub();
         roomUnsub = null;
@@ -2688,26 +3979,23 @@
       }
       syncEpoch += 1;
       currentRev = 0;
+      queueGen += 1;
       pendingWrites = 0;
-      nextRoundSeq = 1;
       latestRemoteRounds = null;
       hasAttemptedCreate = true;
       syncStatus = 'connecting';
-
-      const newRoomCode = genCode('MJ', 6);
-      const newHostKey = genHostKey();
-      hostKeyHash = await sha256Hex(newHostKey);
-      try {
-        localStorage.setItem('hostKey_' + newRoomCode, newHostKey);
-        localStorage.setItem(LAST_ROOM_KEY, newRoomCode);
-      } catch (e) {}
+      saveHostCredentials(newRoomCode, newHostKey, keepPass);
       try {
         const nextUrl = new URL(window.location.href);
         nextUrl.searchParams.set('room', newRoomCode);
+        nextUrl.hash = '';
         window.history.replaceState(null, '', nextUrl.toString());
       } catch (e) {}
 
       state = DEFAULT_STATE(newRoomCode, newHostKey, 'host');
+      state.seatPlayerIds = keepSeats;
+      state.cycleCount = 1;
+      state.lastRoundSeq = 0;
       state.players = keepPlayers;
       state.themeId = keepTheme;
       state.bgDim = keepDim;
@@ -2716,7 +4004,7 @@
       updateSyncStatusUi();
       syncRoomState({ isCreate: true });
       subscribeRoom(newRoomCode);
-      showToast('已重開新雀局並同步新房間');
+      showToast(hadSavedPass ? '已重開新雀局並同步新房間' : '已重開新雀局（已產生新 16 碼重連碼，請到右上角「分享／重連」查看保存）');
     });
 
     // Welcome & Setup Screen Event Listeners
@@ -2738,8 +4026,11 @@
         nextUrl.searchParams.set('room', lastRoom);
         window.history.replaceState(null, '', nextUrl.toString());
       } catch (e) {}
+      syncEpoch += 1;
+      latestRemoteRounds = null;
       hasAttemptedCreate = false;
       currentRev = 0;
+      queueGen += 1;
       pendingWrites = 0;
       hideWelcomeScreen();
       initRoomSync();
@@ -2748,11 +4039,11 @@
     function joinRoomFromWelcome() {
       const inp = document.getElementById('welcomeJoinInput');
       let code = (inp ? inp.value : '').trim().toUpperCase();
-      if (/^[A-Z0-9]{6,12}$/.test(code) && !code.startsWith('MJ-')) {
+      if (/^[A-Z0-9]{8,12}$/.test(code) && !code.startsWith('MJ-')) {
         code = 'MJ-' + code;
       }
       if (!VALID_ROOM_REGEX.test(code)) {
-        showToast('請輸入有效房號（例如：MJ-XXXXXX）');
+        showToast('請輸入有效房號（例如：MJ-XXXXXXXXXXXX）');
         if (inp) inp.focus();
         return;
       }
@@ -2761,8 +4052,11 @@
         nextUrl.searchParams.set('room', code);
         window.history.replaceState(null, '', nextUrl.toString());
       } catch (e) {}
+      syncEpoch += 1;
+      latestRemoteRounds = null;
       hasAttemptedCreate = false;
       currentRev = 0;
+      queueGen += 1;
       pendingWrites = 0;
       hideWelcomeScreen();
       initRoomSync();
@@ -2778,13 +4072,42 @@
     document.getElementById('setupBackBtn').addEventListener('click', () => {
       showWelcomeScreen('home');
     });
+    document.getElementById('setupAddBenchBtn').addEventListener('click', () => {
+      if (setupPlayers.length >= MAX_PLAYERS) {
+        showToast('已達最多 8 位玩家上限');
+        return;
+      }
+      const nextIdx = setupPlayers.length;
+      const def = getDefaultPlayerMeta(nextIdx);
+      setupPlayers.push({ id: nextIdx, name: '', seat: '後備', charId: def.charId });
+      renderSetupPlayersList();
+      showToast(`已新增第 ${nextIdx + 1} 位後備玩家`);
+    });
+    document.getElementById('setupCopyPasscodeBtn').addEventListener('click', () => {
+      copyText(setupHostPasscode, '已複製 16 碼房主重連碼，請妥善保存');
+    });
+    document.getElementById('setupRandomPasscodeBtn').addEventListener('click', () => {
+      setupHostPasscode = formatRecoveryCode(genSimplePasscode(16));
+      document.getElementById('setupHostPasscodeInput').value = setupHostPasscode;
+      showToast('已產生全新 16 碼高強度重連碼');
+    });
     document.getElementById('setupPlayersList').addEventListener('input', (e) => {
       const inp = e.target.closest('[data-setup-name]');
       if (!inp) return;
       const idx = Number(inp.getAttribute('data-setup-name'));
-      setupPlayers[idx].name = inp.value;
+      if (setupPlayers[idx]) setupPlayers[idx].name = inp.value;
     });
     document.getElementById('setupPlayersList').addEventListener('click', (e) => {
+      const rmBtn = e.target.closest('.setup-remove-btn');
+      if (rmBtn) {
+        const idx = Number(rmBtn.getAttribute('data-setup-remove'));
+        if (idx >= 4) {
+          setupPlayers.splice(idx, 1);
+          setupPlayers.forEach((p, i) => { p.id = i; });
+          renderSetupPlayersList();
+        }
+        return;
+      }
       const btn = e.target.closest('.setup-pick-char-btn');
       if (!btn) return;
       openCharPicker(Number(btn.getAttribute('data-setup-pick-char')), 'setup');
@@ -2792,18 +4115,18 @@
     document.getElementById('setupRandomAvatarsBtn').addEventListener('click', () => {
       const pool = [...ASSETS.characters];
       for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = cryptoRandomInt(i + 1);
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
       setupPlayers.forEach((p, idx) => {
         if (pool[idx]) p.charId = pool[idx].id;
       });
       renderSetupPlayersList();
-      showToast('已隨機配對 4 位動漫角色');
+      showToast(`已隨機配對 ${setupPlayers.length} 位動漫角色`);
     });
     document.getElementById('setupFillDefaultBtn').addEventListener('click', () => {
       setupPlayers.forEach((p, idx) => {
-        if (!p.name.trim()) p.name = DEFAULT_PLAYERS[idx].name;
+        if (!p.name.trim()) p.name = getDefaultPlayerMeta(idx).name;
       });
       renderSetupPlayersList();
       showToast('已填入預設名單');
@@ -2811,17 +4134,30 @@
     document.getElementById('setupStartRoomBtn').addEventListener('click', async () => {
       document.querySelectorAll('[data-setup-name]').forEach(inp => {
         const idx = Number(inp.getAttribute('data-setup-name'));
-        setupPlayers[idx].name = inp.value;
+        if (setupPlayers[idx]) setupPlayers[idx].name = inp.value;
       });
       const missingIdx = setupPlayers.findIndex(p => !p.name.trim());
       if (missingIdx !== -1) {
-        showToast('請先輸入四家名稱（或撳「填入預設名單」）');
+        showToast('請先輸入全部玩家名稱（或撳「填入預設名單」）');
         const targetInp = document.querySelector(`[data-setup-name="${missingIdx}"]`);
         if (targetInp) targetInp.focus();
         return;
       }
-      await startHostedRoom(setupPlayers);
-      showToast('已建立同步房間，開檯大吉！');
+      const normPass = normalizeRecoveryCode(setupHostPasscode);
+      if (!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{16}$/.test(normPass)) {
+        setupHostPasscode = formatRecoveryCode(genSimplePasscode(16));
+        const passInp = document.getElementById('setupHostPasscodeInput');
+        if (passInp) passInp.value = setupHostPasscode;
+        showToast('已重新產生 16 碼高強度重連碼，請先複製保存');
+        return;
+      }
+      setupHostPasscode = formatRecoveryCode(normPass);
+      try {
+        await startHostedRoom(setupPlayers, normPass);
+        showToast('已建立同步房間，記得妥善保存 16 碼重連碼！');
+      } catch (cryptoErr) {
+        showToast(cryptoErr && cryptoErr.message ? cryptoErr.message : '建立房間加密驗證失敗，請使用 HTTPS');
+      }
     });
 
     // Init Room Sync
@@ -2829,23 +4165,32 @@
       const params = new URLSearchParams(window.location.search);
       const rawParam = (params.get('room') || '').trim().toUpperCase();
 
+      // Check private #hostKey= fragment for disconnected host backup recovery (never sent to server/URL logs)
+      if (window.location.hash && window.location.hash.startsWith('#hostKey=')) {
+        try {
+          pendingFragmentHostKey = decodeURIComponent(window.location.hash.slice('#hostKey='.length)).trim();
+        } catch (e) {
+          pendingFragmentHostKey = '';
+        }
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.hash = '';
+          window.history.replaceState(null, '', cleanUrl.toString());
+        } catch (e) {}
+      }
+
       if (rawParam && VALID_ROOM_REGEX.test(rawParam)) {
         hideWelcomeScreen();
-        let savedHostKey = '';
-        try {
-          savedHostKey = localStorage.getItem('hostKey_' + rawParam) || '';
-        } catch (e) {}
+        const savedHostKey = readSavedHostKey(rawParam);
 
-        if (savedHostKey && savedHostKey.length >= 16) {
+        if (savedHostKey && savedHostKey.length >= 24) {
           isRealHost = true;
-          hostKeyHash = await sha256Hex(savedHostKey);
           try {
             localStorage.setItem(LAST_ROOM_KEY, rawParam);
           } catch (e) {}
           state = DEFAULT_STATE(rawParam, savedHostKey, 'host');
         } else {
           isRealHost = false;
-          hostKeyHash = '';
           state = DEFAULT_STATE(rawParam, '', 'viewer');
         }
         renderAll();
