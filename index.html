@@ -1121,6 +1121,33 @@
       }
     }
 
+    function savePendingRoomInit(roomCode, players, seatPlayerIds) {
+      try {
+        localStorage.setItem('pendingRoom_' + roomCode, JSON.stringify({
+          players,
+          seatPlayerIds
+        }));
+      } catch (e) {}
+    }
+
+    function readPendingRoomInit(roomCode) {
+      try {
+        const raw = localStorage.getItem('pendingRoom_' + roomCode);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.players) && parsed.players.length >= 4) {
+          return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function clearPendingRoomInit(roomCode) {
+      try {
+        localStorage.removeItem('pendingRoom_' + roomCode);
+      } catch (e) {}
+    }
+
     async function sha256Hex(str) {
       if (!window.crypto || !window.crypto.subtle) {
         throw new Error('需要 HTTPS 安全環境以啟用加密驗證');
@@ -1224,6 +1251,9 @@
     let newPlayerCharId = 'char_37';
     let newPlayerTargetSeat = 'bench';
     let hostAuthCooldown = false;
+    let hostAuthInFlight = false;
+    let isCreatingRoom = false;
+    let isResettingRoom = false;
     let modalHostPassRevealed = false;
     let trendChartInstance = null;
     let fanChartInstance = null;
@@ -1501,7 +1531,7 @@
 
     function syncRoomState(options = {}) {
       const { isCreate = false, addRounds = [], deleteRoundIds = [] } = options;
-      if (!isRealHost || !state.hostKey) return Promise.resolve();
+      if (!isRealHost || !state.hostKey) return Promise.resolve(false);
       const capturedEpoch = syncEpoch;
       const capturedGen = queueGen;
       const capturedRoomCode = state.roomCode;
@@ -1510,8 +1540,9 @@
       const capturedAdds = addRounds.map(r => buildRoundDocPayload(r, snapshotPayload.players.length));
       const capturedDeletes = [...deleteRoundIds];
       pendingWrites += 1;
+      let didCommit = false;
 
-      syncQueue = syncQueue.then(async () => {
+      const jobPromise = syncQueue.then(async () => {
         try {
           const isStillValidJob = () => (
             isRealHost
@@ -1731,7 +1762,11 @@
                       state.rounds = sanitizeRounds(rSnap.docs.map(d => d.data()), state.players.length);
                       roundsSynced = true;
                     } catch (_) {
-                      state.rounds = state.rounds.filter(r => (r.seq || 0) <= state.lastRoundSeq);
+                      if (capturedEpoch !== syncEpoch || capturedRoomCode !== state.roomCode) return;
+                      const maxKeepSeq = capturedAdds.length > 0
+                        ? Math.min(state.lastRoundSeq, Math.min(...capturedAdds.map(r => r.seq || 1)) - 1)
+                        : state.lastRoundSeq;
+                      state.rounds = state.rounds.filter(r => (r.seq || 0) <= maxKeepSeq);
                       state.rounds.forEach((r, i) => { r.handNo = i + 1; });
                     }
                     syncStatus = roundsSynced ? 'connected' : 'error';
@@ -1754,6 +1789,8 @@
           }
           if (isStillValidJob()) {
             currentRev = committedRev;
+            didCommit = true;
+            clearPendingRoomInit(capturedRoomCode);
             syncStatus = 'connected';
             updateSyncStatusUi();
           }
@@ -1791,9 +1828,11 @@
             }
           }
         }
+        return didCommit;
       });
 
-      return syncQueue;
+      syncQueue = jobPromise.then(() => {}, () => {});
+      return jobPromise;
     }
 
     async function verifyHostKeyViaProofBatch(candidateKey) {
@@ -1968,6 +2007,7 @@
           resolveInitialSnapshot = null;
         }
         if (snap.exists()) {
+          clearPendingRoomInit(roomCode);
           const data = snap.data();
           if (!isRealHost || (pendingWrites === 0 && (Number(data.rev) || 0) >= currentRev)) {
             hydrateStateFromRoomData(data, data.rev);
@@ -2982,6 +3022,16 @@
     }
 
     async function startHostedRoom(playersList, rawPasscode = '') {
+      const newRoomCode = genCode('MJ', 12);
+      const cleanPass = normalizeRecoveryCode(rawPasscode || setupHostPasscode || genSimplePasscode(16));
+      const newHostKey = await deriveHostKeyFromPasscode(newRoomCode, cleanPass);
+      await getOtpForRev(newHostKey, 1);
+      const initialPlayers = sanitizePlayers(playersList, [0, 1, 2, 3]);
+
+      if (resolveInitialSnapshot) {
+        resolveInitialSnapshot();
+        resolveInitialSnapshot = null;
+      }
       if (roomUnsub) {
         roomUnsub();
         roomUnsub = null;
@@ -2998,11 +3048,9 @@
       hasAttemptedCreate = true;
       syncStatus = 'connecting';
 
-      const newRoomCode = genCode('MJ', 12);
-      const cleanPass = normalizeRecoveryCode(rawPasscode || setupHostPasscode || genSimplePasscode(16));
-      const newHostKey = await deriveHostKeyFromPasscode(newRoomCode, cleanPass);
       isRealHost = true;
       saveHostCredentials(newRoomCode, newHostKey, cleanPass);
+      savePendingRoomInit(newRoomCode, initialPlayers, [0, 1, 2, 3]);
       try {
         const nextUrl = new URL(window.location.href);
         nextUrl.searchParams.set('room', newRoomCode);
@@ -3014,12 +3062,13 @@
       state.seatPlayerIds = [0, 1, 2, 3];
       state.cycleCount = 1;
       state.lastRoundSeq = 0;
-      state.players = sanitizePlayers(playersList, [0, 1, 2, 3]);
+      state.players = initialPlayers;
+      const createdOk = await syncRoomState({ isCreate: true });
       hideWelcomeScreen();
       renderAll();
       updateSyncStatusUi();
-      syncRoomState({ isCreate: true });
       subscribeRoom(newRoomCode);
+      return createdOk;
     }
 
     function openCharPicker(playerIdx, mode = 'room') {
@@ -3741,7 +3790,7 @@
         return;
       }
       const inp = document.getElementById('newPlayerNameInput');
-      const name = Array.from((inp ? inp.value : '').trim()).slice(0, 12).join('').trim();
+      const name = cleanPlayerName(Array.from((inp ? inp.value : '').trim()).slice(0, 12).join(''), '');
       if (!name) {
         showToast('請先輸入新玩家名稱');
         if (inp) inp.focus();
@@ -3779,24 +3828,43 @@
       showToast(`已新增「${name}」${replacedMsg}`);
     });
 
+    function flushModalPlayerNameInputs() {
+      document.querySelectorAll('[data-player-input]').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-player-input'));
+        if (!state.players[idx]) return;
+        const val = cleanPlayerName(Array.from(inp.value.trim()).slice(0, 12).join(''), '');
+        if (val) state.players[idx].name = val;
+      });
+    }
+
     document.getElementById('playerNameInputs').addEventListener('click', (e) => {
       if (!isRealHost || state.role !== 'host') return;
       const btn = e.target.closest('.modal-pick-char-btn');
       if (!btn) return;
+      flushModalPlayerNameInputs();
       openCharPicker(Number(btn.getAttribute('data-modal-pick-char')), 'room');
     });
     document.getElementById('closePlayersModalBtn').addEventListener('click', () => document.getElementById('playersModal').classList.add('hidden'));
-    document.getElementById('savePlayersBtn').addEventListener('click', () => {
+    document.getElementById('savePlayersBtn').addEventListener('click', async () => {
       if (!canMutateAsHost(1)) return;
-      document.querySelectorAll('[data-player-input]').forEach(inp => {
-        const idx = Number(inp.getAttribute('data-player-input'));
-        const val = inp.value.trim();
-        if (val && state.players[idx]) state.players[idx].name = val;
-      });
-      document.getElementById('playersModal').classList.add('hidden');
-      renderAll();
-      syncRoomState();
-      showToast('已更新名單與角色');
+      const btn = document.getElementById('savePlayersBtn');
+      const prevText = btn ? btn.textContent : '儲存名單修改';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '雲端同步中...';
+      }
+      try {
+        flushModalPlayerNameInputs();
+        renderAll();
+        const ok = await syncRoomState();
+        document.getElementById('playersModal').classList.add('hidden');
+        showToast(ok ? '已更新名單並同步至雲端' : '⚠️ 名單已本地更新，雲端同步失敗請撳「重連」');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevText;
+        }
+      }
     });
 
     // Share Modal & Host Passcode Display
@@ -3825,7 +3893,18 @@
     });
     document.getElementById('manualReconnectBtn').addEventListener('click', () => reconnectRoomSync());
     document.getElementById('closeShareModalBtn').addEventListener('click', () => document.getElementById('shareModal').classList.add('hidden'));
-    document.getElementById('copyRoomInviteBtn').addEventListener('click', () => {
+    document.getElementById('copyRoomInviteBtn').addEventListener('click', async () => {
+      if (isRealHost && currentRev === 0) {
+        if (pendingWrites === 0) {
+          await syncRoomState({ isCreate: true });
+        } else {
+          await syncQueue;
+        }
+      }
+      if (isRealHost && currentRev === 0) {
+        showToast('⚠️ 房間尚未完成雲端同步，請檢查網絡並撳「重連」後再分享');
+        return;
+      }
       const shareUrl = getShareRoomUrl(state.roomCode);
       const invite = `🀄 港式麻雀同步計數房：${state.roomCode}\n🔗 即時觀戰連結：${shareUrl}\n規則：3番起($8) · 10番封頂($128) · 出銃全包\n（唯讀同步，由房主統一入數）`;
       copyText(invite, '已複製觀戰邀請連結（不含密碼）');
@@ -3850,7 +3929,7 @@
       if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
     });
     async function submitHostAuth() {
-      if (hostAuthCooldown) return;
+      if (hostAuthInFlight || hostAuthCooldown) return;
       const inp = document.getElementById('hostAuthInput');
       const errEl = document.getElementById('hostAuthError');
       const btn = document.getElementById('confirmHostAuthBtn');
@@ -3862,6 +3941,7 @@
         errEl.classList.remove('hidden');
         return;
       }
+      hostAuthInFlight = true;
       errEl.classList.add('hidden');
       btn.disabled = true;
       btn.textContent = '驗證中...';
@@ -3915,6 +3995,7 @@
           return;
         }
       } finally {
+        hostAuthInFlight = false;
         if (!hostAuthCooldown) {
           btn.disabled = false;
           btn.textContent = '驗證並取回房主權限';
@@ -3953,58 +4034,86 @@
     });
     document.getElementById('cancelResetBtn').addEventListener('click', () => document.getElementById('resetModal').classList.add('hidden'));
     document.getElementById('confirmResetBtn').addEventListener('click', async () => {
-      if (!isRealHost || state.role !== 'host') return;
-      const keepSeats = [...sanitizeSeatPlayerIds(state.seatPlayerIds, state.players.length)];
-      const keepPlayers = sanitizePlayers(state.players, keepSeats);
-      const keepTheme = state.themeId;
-      const keepDim = state.bgDim;
-      const savedPrevPass = normalizeRecoveryCode(readSavedHostPass(state.roomCode));
-      const hadSavedPass = Boolean(savedPrevPass);
-      const keepPass = savedPrevPass || genSimplePasscode(16);
-      const newRoomCode = genCode('MJ', 12);
-      let newHostKey = '';
+      if (isResettingRoom || !isRealHost || state.role !== 'host') return;
+      const resetBtn = document.getElementById('confirmResetBtn');
+      const prevText = resetBtn ? resetBtn.textContent : '確定清空重開';
+      isResettingRoom = true;
+      if (resetBtn) {
+        resetBtn.disabled = true;
+        resetBtn.textContent = '建立新房中...';
+      }
       try {
-        newHostKey = await deriveHostKeyFromPasscode(newRoomCode, keepPass);
-      } catch (cryptoErr) {
-        showToast(cryptoErr && cryptoErr.message ? cryptoErr.message : '加密驗證失敗，請確認使用 HTTPS');
-        return;
-      }
-      if (roomUnsub) {
-        roomUnsub();
-        roomUnsub = null;
-      }
-      if (roundsUnsub) {
-        roundsUnsub();
-        roundsUnsub = null;
-      }
-      syncEpoch += 1;
-      currentRev = 0;
-      queueGen += 1;
-      pendingWrites = 0;
-      latestRemoteRounds = null;
-      hasAttemptedCreate = true;
-      syncStatus = 'connecting';
-      saveHostCredentials(newRoomCode, newHostKey, keepPass);
-      try {
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.set('room', newRoomCode);
-        nextUrl.hash = '';
-        window.history.replaceState(null, '', nextUrl.toString());
-      } catch (e) {}
+        const startEpoch = syncEpoch;
+        const keepSeats = [...sanitizeSeatPlayerIds(state.seatPlayerIds, state.players.length)];
+        const keepPlayers = sanitizePlayers(state.players, keepSeats);
+        const keepTheme = state.themeId;
+        const keepDim = state.bgDim;
+        const savedPrevPass = normalizeRecoveryCode(readSavedHostPass(state.roomCode));
+        const hadSavedPass = Boolean(savedPrevPass);
+        const keepPass = savedPrevPass || genSimplePasscode(16);
+        const newRoomCode = genCode('MJ', 12);
+        let newHostKey = '';
+        try {
+          newHostKey = await deriveHostKeyFromPasscode(newRoomCode, keepPass);
+          await getOtpForRev(newHostKey, 1);
+        } catch (cryptoErr) {
+          showToast(cryptoErr && cryptoErr.message ? cryptoErr.message : '加密驗證失敗，請確認使用 HTTPS');
+          return;
+        }
+        if (startEpoch !== syncEpoch || !isRealHost || state.role !== 'host') return;
+        if (resolveInitialSnapshot) {
+          resolveInitialSnapshot();
+          resolveInitialSnapshot = null;
+        }
+        if (roomUnsub) {
+          roomUnsub();
+          roomUnsub = null;
+        }
+        if (roundsUnsub) {
+          roundsUnsub();
+          roundsUnsub = null;
+        }
+        syncEpoch += 1;
+        currentRev = 0;
+        queueGen += 1;
+        pendingWrites = 0;
+        latestRemoteRounds = null;
+        hasAttemptedCreate = true;
+        syncStatus = 'connecting';
 
-      state = DEFAULT_STATE(newRoomCode, newHostKey, 'host');
-      state.seatPlayerIds = keepSeats;
-      state.cycleCount = 1;
-      state.lastRoundSeq = 0;
-      state.players = keepPlayers;
-      state.themeId = keepTheme;
-      state.bgDim = keepDim;
-      document.getElementById('resetModal').classList.add('hidden');
-      renderAll();
-      updateSyncStatusUi();
-      syncRoomState({ isCreate: true });
-      subscribeRoom(newRoomCode);
-      showToast(hadSavedPass ? '已重開新雀局並同步新房間' : '已重開新雀局（已產生新 16 碼重連碼，請到右上角「分享／重連」查看保存）');
+        saveHostCredentials(newRoomCode, newHostKey, keepPass);
+        savePendingRoomInit(newRoomCode, keepPlayers, keepSeats);
+        try {
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set('room', newRoomCode);
+          nextUrl.hash = '';
+          window.history.replaceState(null, '', nextUrl.toString());
+        } catch (e) {}
+
+        state = DEFAULT_STATE(newRoomCode, newHostKey, 'host');
+        state.seatPlayerIds = keepSeats;
+        state.cycleCount = 1;
+        state.lastRoundSeq = 0;
+        state.players = keepPlayers;
+        state.themeId = keepTheme;
+        state.bgDim = keepDim;
+        const createdOk = await syncRoomState({ isCreate: true });
+        document.getElementById('resetModal').classList.add('hidden');
+        renderAll();
+        updateSyncStatusUi();
+        subscribeRoom(newRoomCode);
+        if (!createdOk) {
+          showToast('⚠️ 新房已本地建立，雲端同步失敗請撳右上角「重連」');
+        } else {
+          showToast(hadSavedPass ? '已重開新雀局並同步新房間' : '已重開新雀局（已產生新 16 碼重連碼，請到右上角「分享／重連」查看保存）');
+        }
+      } finally {
+        isResettingRoom = false;
+        if (resetBtn) {
+          resetBtn.disabled = false;
+          resetBtn.textContent = prevText;
+        }
+      }
     });
 
     // Welcome & Setup Screen Event Listeners
@@ -4132,11 +4241,12 @@
       showToast('已填入預設名單');
     });
     document.getElementById('setupStartRoomBtn').addEventListener('click', async () => {
+      if (isCreatingRoom) return;
       document.querySelectorAll('[data-setup-name]').forEach(inp => {
         const idx = Number(inp.getAttribute('data-setup-name'));
         if (setupPlayers[idx]) setupPlayers[idx].name = inp.value;
       });
-      const missingIdx = setupPlayers.findIndex(p => !p.name.trim());
+      const missingIdx = setupPlayers.findIndex(p => !cleanPlayerName(p.name, ''));
       if (missingIdx !== -1) {
         showToast('請先輸入全部玩家名稱（或撳「填入預設名單」）');
         const targetInp = document.querySelector(`[data-setup-name="${missingIdx}"]`);
@@ -4152,11 +4262,27 @@
         return;
       }
       setupHostPasscode = formatRecoveryCode(normPass);
+      const startBtn = document.getElementById('setupStartRoomBtn');
+      const prevHtml = startBtn ? startBtn.innerHTML : '';
+      isCreatingRoom = true;
+      if (startBtn) {
+        startBtn.disabled = true;
+        startBtn.textContent = '建立雲端房間中...';
+      }
       try {
-        await startHostedRoom(setupPlayers, normPass);
-        showToast('已建立同步房間，記得妥善保存 16 碼重連碼！');
+        const createdOk = await startHostedRoom(setupPlayers, normPass);
+        showToast(createdOk
+          ? '已建立並同步雲端房間！記得保存 16 碼重連碼'
+          : '⚠️ 房間已本地建立，但雲端暫未連線，請檢查網絡後撳右上角「重連」');
       } catch (cryptoErr) {
         showToast(cryptoErr && cryptoErr.message ? cryptoErr.message : '建立房間加密驗證失敗，請使用 HTTPS');
+      } finally {
+        isCreatingRoom = false;
+        if (startBtn) {
+          startBtn.disabled = false;
+          startBtn.innerHTML = prevHtml;
+          if (window.lucide) lucide.createIcons();
+        }
       }
     });
 
@@ -4189,6 +4315,11 @@
             localStorage.setItem(LAST_ROOM_KEY, rawParam);
           } catch (e) {}
           state = DEFAULT_STATE(rawParam, savedHostKey, 'host');
+          const pendingInit = readPendingRoomInit(rawParam);
+          if (pendingInit) {
+            state.seatPlayerIds = sanitizeSeatPlayerIds(pendingInit.seatPlayerIds, pendingInit.players.length);
+            state.players = sanitizePlayers(pendingInit.players, state.seatPlayerIds);
+          }
         } else {
           isRealHost = false;
           state = DEFAULT_STATE(rawParam, '', 'viewer');
