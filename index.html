@@ -490,8 +490,9 @@
       <div id="statsTablesPanel" class="hidden sm:flex flex-1 min-h-0 overflow-y-auto sm:overflow-visible flex-col gap-2 sm:gap-3.5 sm:flex-none">
         <div class="glass-panel rounded-2xl sm:rounded-[24px] p-2.5 sm:p-4">
           <h3 class="text-[13px] sm:text-sm font-bold text-white mb-1.5 sm:mb-2.5 flex items-center gap-1.5">
-            <i data-lucide="award" class="w-4 h-4 text-amber-400"></i> 四家詳細雀技數據
+            <i data-lucide="award" class="w-4 h-4 text-amber-400"></i> 玩家詳細雀技數據
           </h3>
+          <p class="mb-1.5 text-[12px] text-emerald-300/85">糊率、銃率按個人上陣鋪數計（包括詐糊），摸率按個人食糊次數計。</p>
           <div class="overflow-x-auto">
             <table class="w-full text-[12px] sm:text-sm text-left border-collapse">
               <thead>
@@ -1287,7 +1288,10 @@
       const statusEl = document.getElementById('modalSyncStatus');
       const urlEl = document.getElementById('modalShareUrl');
       if (statusEl) {
-        if (syncStatus === 'connected') {
+        if (pendingWrites > 0) {
+          statusEl.textContent = `正在同步，尚有 ${pendingWrites} 項待確認`;
+          statusEl.className = 'font-semibold text-sky-300';
+        } else if (syncStatus === 'connected') {
           statusEl.textContent = '已即時連線同步';
           statusEl.className = 'font-semibold text-emerald-300';
         } else if (syncStatus === 'not_found') {
@@ -1306,11 +1310,11 @@
       }
       const dot = document.getElementById('headerSyncDot');
       if (dot) {
-        const cls = syncStatus === 'connected'
-          ? 'bg-emerald-400'
-          : (syncStatus === 'error' || syncStatus === 'not_found')
-            ? 'bg-rose-400'
-            : 'bg-sky-400 animate-pulse';
+        let cls = 'bg-sky-400 animate-pulse';
+        if (pendingWrites === 0) {
+          if (syncStatus === 'connected') cls = 'bg-emerald-400';
+          else if (syncStatus === 'error' || syncStatus === 'not_found') cls = 'bg-rose-400';
+        }
         dot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#07120f] ${cls}`;
       }
     }
@@ -1331,7 +1335,7 @@
       }
     }
 
-    function sanitizeSeatPlayerIds(rawSeats, playerCount) {
+    function sanitizeSeatPlayerIds(rawSeats, playerCount, fallback = [0, 1, 2, 3]) {
       const count = Math.min(MAX_PLAYERS, Math.max(4, Math.trunc(Number(playerCount) || 4)));
       if (Array.isArray(rawSeats) && rawSeats.length === 4) {
         const mapped = rawSeats.map(n => Math.trunc(Number(n)));
@@ -1339,7 +1343,13 @@
           return mapped;
         }
       }
-      return [0, 1, 2, 3];
+      return fallback;
+    }
+
+    function roundSeatPlayerIds(round, count) {
+      // Legacy four-player hands lack both fields. Never use today's seating for a past hand.
+      return sanitizeSeatPlayerIds(round.seatPlayerIds, count, null)
+        ?? sanitizeSeatPlayerIds(round.prevMeta?.seatPlayerIds, count);
     }
 
     function getDefaultPlayerMeta(idx) {
@@ -1416,8 +1426,8 @@
       const valid = rounds
         .filter(r => r && typeof r === 'object')
         .map((r, idx) => {
-          const rSeats = sanitizeSeatPlayerIds(r.seatPlayerIds, count);
-          const pmSeats = sanitizeSeatPlayerIds(r.prevMeta && r.prevMeta.seatPlayerIds, count);
+          const rSeats = roundSeatPlayerIds(r, count);
+          const pmSeats = sanitizeSeatPlayerIds(r.prevMeta?.seatPlayerIds, count, rSeats);
           const ids = ensureRoundIdsInSeats(r, rSeats);
           const rawDeltas = Array.isArray(r.deltas) ? r.deltas : [];
           const deltas = Array.from({ length: count }, (_, i) => Math.trunc(Number(rawDeltas[i]) || 0));
@@ -1480,8 +1490,8 @@
 
     function buildRoundDocPayload(r, targetPlayerCount) {
       const count = Math.min(MAX_PLAYERS, Math.max(4, Math.trunc(Number(targetPlayerCount) || state.players.length)));
-      const rSeats = sanitizeSeatPlayerIds(r.seatPlayerIds, count);
-      const pmSeats = sanitizeSeatPlayerIds(r.prevMeta && r.prevMeta.seatPlayerIds, count);
+      const rSeats = roundSeatPlayerIds(r, count);
+      const pmSeats = sanitizeSeatPlayerIds(r.prevMeta?.seatPlayerIds, count, rSeats);
       const ids = ensureRoundIdsInSeats(r, rSeats);
       const rawDeltas = Array.isArray(r.deltas) ? r.deltas : [];
       const deltas = Array.from({ length: count }, (_, i) => (
@@ -1529,9 +1539,24 @@
       return true;
     }
 
+    function resetRoomQueue(creating) {
+      // An old offline commit must not block the new room or report success there.
+      syncEpoch += 1;
+      queueGen += 1;
+      syncQueue = Promise.resolve();
+      currentRev = 0;
+      pendingWrites = 0;
+      latestRemoteRounds = null;
+      hasAttemptedCreate = creating;
+      syncStatus = 'connecting';
+    }
+
     function syncRoomState(options = {}) {
-      const { isCreate = false, addRounds = [], deleteRoundIds = [] } = options;
-      if (!isRealHost || !state.hostKey) return Promise.resolve(false);
+      const { isCreate = false, addRounds = [], deleteRoundIds = [], successMessage = '' } = options;
+      if (!isRealHost || !state.hostKey) {
+        if (successMessage) showToast('未能同步，請先用房主身份重連');
+        return Promise.resolve(false);
+      }
       const capturedEpoch = syncEpoch;
       const capturedGen = queueGen;
       const capturedRoomCode = state.roomCode;
@@ -1540,6 +1565,8 @@
       const capturedAdds = addRounds.map(r => buildRoundDocPayload(r, snapshotPayload.players.length));
       const capturedDeletes = [...deleteRoundIds];
       pendingWrites += 1;
+      updateSyncStatusUi();
+      if (successMessage) showToast('正在同步至房間，請等候確認…');
       let didCommit = false;
 
       const jobPromise = syncQueue.then(async () => {
@@ -1792,7 +1819,8 @@
             didCommit = true;
             clearPendingRoomInit(capturedRoomCode);
             syncStatus = 'connected';
-            updateSyncStatusUi();
+            // Only acknowledge a committed write from this room, never an older queued edit.
+            if (successMessage && pendingWrites === 1) showToast(successMessage);
           }
         } catch (err) {
           if (err && err.code === 'queue-cancelled') return;
@@ -1806,6 +1834,7 @@
               updateSyncStatusUi();
               showToast('開房雲端同步失敗，請檢查網絡後撳「重連」');
             } else {
+              syncStatus = 'error';
               isRealHost = false;
               queueGen += 1;
               state.role = 'viewer';
@@ -1814,18 +1843,20 @@
               showToast('雲端憑證或版本衝突，請撳「房主重連」重新同步');
             }
           } else if (capturedEpoch === syncEpoch && capturedRoomCode === state.roomCode) {
+            // A queued change contains the earlier optimistic state. It cannot confirm a failed write.
+            if (!isCreate) queueGen += 1;
             syncStatus = 'error';
             updateSyncStatusUi();
             handleFirestoreError(err, isCreate ? 'create' : 'update', 'rooms/' + capturedRoomCode);
+            if (!isCreate && pendingWrites > 1) {
+              showToast('雲端同步失敗，後續更新已暫停。請重連並核對牌局。');
+            }
           }
         } finally {
           if (capturedEpoch === syncEpoch && capturedRoomCode === state.roomCode) {
             pendingWrites = Math.max(0, pendingWrites - 1);
-            if (pendingWrites === 0 && latestRemoteRounds !== null) {
-              state.rounds = sanitizeRounds(latestRemoteRounds, state.players.length);
-              latestRemoteRounds = null;
-              renderAll();
-            }
+            updateSyncStatusUi();
+            if (applyRemoteRounds()) renderAll();
           }
         }
         return didCommit;
@@ -1968,6 +1999,17 @@
       return outcome;
     }
 
+    function applyRemoteRounds() {
+      if (latestRemoteRounds === null || (isRealHost && pendingWrites > 0)) return false;
+      // Firestore can deliver hands before the expanded roster. Preserve raw IDs and deltas.
+      const count = state.players.length;
+      if (latestRemoteRounds.some(r => r.deltas?.length > count
+          || roundSeatPlayerIds(r, MAX_PLAYERS).some(id => id >= count))) return false;
+      state.rounds = sanitizeRounds(latestRemoteRounds, count);
+      latestRemoteRounds = null;
+      return true;
+    }
+
     function hydrateStateFromRoomData(data, nextRev) {
       const rawCount = Array.isArray(data.players) ? data.players.length : 4;
       state.seatPlayerIds = sanitizeSeatPlayerIds(data.seatPlayerIds, rawCount);
@@ -1978,7 +2020,7 @@
       state.roundInWind = Math.min(4, Math.max(1, Math.trunc(Number(data.roundInWind) || 1)));
       state.dealerStreak = Math.min(100, Math.max(0, Math.trunc(Number(data.dealerStreak) || 0)));
       state.lastRoundSeq = Math.min(MAX_REV - 1, Math.max(0, Math.trunc(Number(data.lastRoundSeq) || 0)));
-      state.rounds = sanitizeRounds(state.rounds, state.players.length);
+      if (!applyRemoteRounds()) state.rounds = sanitizeRounds(state.rounds, state.players.length);
       currentRev = Number(nextRev) || currentRev;
     }
 
@@ -2059,14 +2101,8 @@
       const roundsQuery = query(collection(db, 'rooms', roomCode, 'rounds'), orderBy('seq', 'asc'), limit(MAX_REV));
       roundsUnsub = onSnapshot(roundsQuery, (qs) => {
         if (capturedEpoch !== syncEpoch) return;
-        const hydrated = sanitizeRounds(qs.docs.map(d => d.data()), state.players.length);
-        if (!isRealHost || pendingWrites === 0) {
-          state.rounds = hydrated;
-          latestRemoteRounds = null;
-          renderAll();
-        } else {
-          latestRemoteRounds = hydrated;
-        }
+        latestRemoteRounds = qs.docs.map(d => d.data());
+        if (applyRemoteRounds()) renderAll();
       }, (err) => {
         if (capturedEpoch !== syncEpoch) return;
         handleFirestoreError(err, 'list', 'rooms/' + roomCode + '/rounds');
@@ -2101,6 +2137,7 @@
       const fanCounts = { 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 };
       const h2h = Array.from({ length: nPlayers }, () => Array(nPlayers).fill(0));
       const stats = state.players.map(() => ({
+        handsPlayed: 0,
         wins: 0,
         selfDraws: 0,
         discardsGiven: 0,
@@ -2114,7 +2151,8 @@
       let totalPotTurnover = 0;
 
       for (const r of state.rounds) {
-        const rSeats = sanitizeSeatPlayerIds(r.seatPlayerIds, nPlayers);
+        const rSeats = roundSeatPlayerIds(r, nPlayers);
+        for (const pid of rSeats) stats[pid].handsPlayed += 1;
         for (let i = 0; i < nPlayers; i++) {
           const d = Number(r.deltas && r.deltas[i]) || 0;
           totals[i] += d;
@@ -2210,9 +2248,30 @@
     }
 
     function computeSettlements(totals) {
+      // Every connected group of k players must balance and needs at least k - 1 transfers.
+      // Maximise disjoint zero-sum groups, then settle directly inside each (at most 8 players).
+      const all = (1 << totals.length) - 1;
+      const groups = [[]];
+      for (let mask = 1; mask <= all; mask++) {
+        const sum = totals.reduce((v, balance, i) => v + ((mask & (1 << i)) ? balance : 0), 0);
+        if (sum !== 0) continue;
+        groups[mask] = [mask];
+        for (let left = (mask - 1) & mask; left; left = (left - 1) & mask) {
+          const right = mask ^ left;
+          if (groups[left] && groups[right] && groups[left].length + groups[right].length > groups[mask].length) {
+            groups[mask] = [...groups[left], ...groups[right]];
+          }
+        }
+      }
+      if (!groups[all]) return null; // Incomplete history: never suggest a partial settlement.
+      return groups[all].flatMap(mask => settleGroup(totals, mask));
+    }
+
+    function settleGroup(totals, mask) {
       const creditors = [];
       const debtors = [];
       totals.forEach((bal, idx) => {
+        if (!(mask & (1 << idx))) return;
         if (bal > 0) creditors.push({ id: idx, amount: bal });
         else if (bal < 0) debtors.push({ id: idx, amount: -bal });
       });
@@ -2539,9 +2598,9 @@
       document.getElementById('detailedStatsBody').innerHTML = state.players.map((p, i) => {
         const s = stats[i];
         const ch = getPlayerChar(p);
-        const winRate = nHands > 0 ? Math.round((s.wins / nHands) * 100) + '%' : '0%';
-        const selfRate = s.wins > 0 ? Math.round((s.selfDraws / s.wins) * 100) + '%' : '0%';
-        const discRate = nHands > 0 ? Math.round((s.discardsGiven / nHands) * 100) + '%' : '0%';
+        const winRate = s.handsPlayed > 0 ? Math.round((s.wins / s.handsPlayed) * 100) + '%' : '—';
+        const selfRate = s.wins > 0 ? Math.round((s.selfDraws / s.wins) * 100) + '%' : '—';
+        const discRate = s.handsPlayed > 0 ? Math.round((s.discardsGiven / s.handsPlayed) * 100) + '%' : '—';
         const avgFan = s.wins > 0 ? (s.totalFanWon / s.wins).toFixed(1) + '番' : '—';
         const balCls = totals[i] > 0 ? 'text-emerald-300' : totals[i] < 0 ? 'text-rose-400' : 'text-slate-300';
         return `
@@ -2551,7 +2610,7 @@
                 <img src="${ch.img}" alt="${escapeHtml(ch.name)}" class="w-5 h-5 sm:w-8 sm:h-8 rounded-md sm:rounded-lg object-cover border border-emerald-600/70 shrink-0" />
                 <div class="min-w-0">
                   <div class="font-bold text-white truncate max-w-[52px] sm:max-w-none">${escapeHtml(p.name)}</div>
-                  <div class="hidden sm:block text-[10px] text-amber-300/80">${escapeHtml(ch.name)}</div>
+                  <div class="text-[10px] text-amber-300/80 whitespace-nowrap"><span class="hidden sm:inline">${escapeHtml(ch.name)} · </span>上陣 ${s.handsPlayed} 鋪</div>
                 </div>
               </div>
             </td>
@@ -2677,7 +2736,7 @@
         badge = `<span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/40 text-[11px] font-bold">每家 $${r.falseAmountPerPlayer}</span>`;
       }
 
-      const rSeats = sanitizeSeatPlayerIds(r.seatPlayerIds, state.players.length);
+      const rSeats = roundSeatPlayerIds(r, state.players.length);
       const deltasHtml = rSeats.map(pid => {
         const p = state.players[pid];
         if (!p) return '';
@@ -2709,7 +2768,9 @@
       const transfers = computeSettlements(totals);
       const settleEl = document.getElementById('settlementList');
 
-      if (state.rounds.length === 0 || transfers.length === 0) {
+      if (transfers === null) {
+        settleEl.textContent = '各家淨額未能抵銷，請重連並核對紀錄後再找數。';
+      } else if (state.rounds.length === 0 || transfers.length === 0) {
         settleEl.innerHTML = `<div class="bg-[#091c16]/90 border border-emerald-800/50 rounded-xl p-2.5 sm:p-4 text-center text-[11px] sm:text-xs text-emerald-300/75">目前各家平手，無需轉帳。</div>`;
       } else {
         settleEl.innerHTML = transfers.map(t => {
@@ -2775,7 +2836,8 @@
       });
       lines.push(``);
       lines.push(`💸 找數方案（最少轉帳）：`);
-      if (transfers.length === 0) lines.push(`各家平手，無需找數！`);
+      if (transfers === null) lines.push('各家淨額未能抵銷，請重連並核對紀錄後再找數。');
+      else if (transfers.length === 0) lines.push(`各家平手，無需找數！`);
       else transfers.forEach(t => lines.push(`• ${state.players[t.from].name} ➡ ${state.players[t.to].name}：$${t.amount}`));
       return lines.join('\n');
     }
@@ -3040,13 +3102,7 @@
         roundsUnsub();
         roundsUnsub = null;
       }
-      syncEpoch += 1;
-      currentRev = 0;
-      queueGen += 1;
-      pendingWrites = 0;
-      latestRemoteRounds = null;
-      hasAttemptedCreate = true;
-      syncStatus = 'connecting';
+      resetRoomQueue(true);
 
       isRealHost = true;
       saveHostCredentials(newRoomCode, newHostKey, cleanPass);
@@ -3679,13 +3735,11 @@
       }
       document.getElementById('recordModal').classList.add('hidden');
       renderAll();
-      syncRoomState({ addRounds: [newRound] });
-      if (finishedFourWinds) {
-        openPlayersModal('swap', { fourWindsCompleted: true });
-        showToast('已完成 4 圈！可立即執位或換人');
-      } else {
-        showToast('已入數並同步至房間');
-      }
+      syncRoomState({
+        addRounds: [newRound],
+        successMessage: finishedFourWinds ? '已完成 4 圈並同步！可執位或換人' : '已入數並同步至房間'
+      });
+      if (finishedFourWinds) openPlayersModal('swap', { fourWindsCompleted: true });
     });
 
     // Players Modal (Seat Swap / Shuffle / Substitute / Add 5th-8th Player)
@@ -3770,8 +3824,7 @@
       playersModalFourWinds = false;
       document.getElementById('playersModal').classList.add('hidden');
       renderAll();
-      syncRoomState();
-      showToast('已更新執位／換人並同步至房間');
+      syncRoomState({ successMessage: '已更新執位／換人並同步至房間' });
     });
 
     document.getElementById('newPlayerAvatarBtn').addEventListener('click', () => {
@@ -3856,9 +3909,9 @@
       try {
         flushModalPlayerNameInputs();
         renderAll();
-        const ok = await syncRoomState();
-        document.getElementById('playersModal').classList.add('hidden');
-        showToast(ok ? '已更新名單並同步至雲端' : '⚠️ 名單已本地更新，雲端同步失敗請撳「重連」');
+        const epoch = syncEpoch;
+        const ok = await syncRoomState({ successMessage: '已更新名單並同步至雲端' });
+        if (ok && epoch === syncEpoch) document.getElementById('playersModal').classList.add('hidden');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -4073,13 +4126,7 @@
           roundsUnsub();
           roundsUnsub = null;
         }
-        syncEpoch += 1;
-        currentRev = 0;
-        queueGen += 1;
-        pendingWrites = 0;
-        latestRemoteRounds = null;
-        hasAttemptedCreate = true;
-        syncStatus = 'connecting';
+        resetRoomQueue(true);
 
         saveHostCredentials(newRoomCode, newHostKey, keepPass);
         savePendingRoomInit(newRoomCode, keepPlayers, keepSeats);
@@ -4135,12 +4182,7 @@
         nextUrl.searchParams.set('room', lastRoom);
         window.history.replaceState(null, '', nextUrl.toString());
       } catch (e) {}
-      syncEpoch += 1;
-      latestRemoteRounds = null;
-      hasAttemptedCreate = false;
-      currentRev = 0;
-      queueGen += 1;
-      pendingWrites = 0;
+      resetRoomQueue(false);
       hideWelcomeScreen();
       initRoomSync();
     });
@@ -4161,12 +4203,7 @@
         nextUrl.searchParams.set('room', code);
         window.history.replaceState(null, '', nextUrl.toString());
       } catch (e) {}
-      syncEpoch += 1;
-      latestRemoteRounds = null;
-      hasAttemptedCreate = false;
-      currentRev = 0;
-      queueGen += 1;
-      pendingWrites = 0;
+      resetRoomQueue(false);
       hideWelcomeScreen();
       initRoomSync();
     }
