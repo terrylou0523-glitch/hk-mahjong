@@ -1232,6 +1232,7 @@
     let pendingWrites = 0;
     let roomUnsub = null;
     let roundsUnsub = null;
+    let activeFeeds = null;
     let latestRemoteRounds = null;
     let syncQueue = Promise.resolve();
     let syncStatus = 'connecting';
@@ -1284,20 +1285,31 @@
       return u.toString();
     }
 
+    function visibleSyncStatus() {
+      // A successful write or room snapshot alone does not confirm the hands are live.
+      if (activeFeeds?.failed) return 'error';
+      if (syncStatus === 'connected' && activeFeeds
+          && (!activeFeeds.room || !activeFeeds.rounds || latestRemoteRounds !== null)) {
+        return 'connecting';
+      }
+      return syncStatus;
+    }
+
     function updateSyncStatusUi() {
+      const status = visibleSyncStatus();
       const statusEl = document.getElementById('modalSyncStatus');
       const urlEl = document.getElementById('modalShareUrl');
       if (statusEl) {
         if (pendingWrites > 0) {
           statusEl.textContent = `正在同步，尚有 ${pendingWrites} 項待確認`;
           statusEl.className = 'font-semibold text-sky-300';
-        } else if (syncStatus === 'connected') {
+        } else if (status === 'connected') {
           statusEl.textContent = '已即時連線同步';
           statusEl.className = 'font-semibold text-emerald-300';
-        } else if (syncStatus === 'not_found') {
+        } else if (status === 'not_found') {
           statusEl.textContent = '搵唔到房間';
           statusEl.className = 'font-semibold text-amber-300';
-        } else if (syncStatus === 'error') {
+        } else if (status === 'error') {
           statusEl.textContent = '同步受阻，請檢查網絡';
           statusEl.className = 'font-semibold text-rose-400';
         } else {
@@ -1312,8 +1324,8 @@
       if (dot) {
         let cls = 'bg-sky-400 animate-pulse';
         if (pendingWrites === 0) {
-          if (syncStatus === 'connected') cls = 'bg-emerald-400';
-          else if (syncStatus === 'error' || syncStatus === 'not_found') cls = 'bg-rose-400';
+          if (status === 'connected') cls = 'bg-emerald-400';
+          else if (status === 'error' || status === 'not_found') cls = 'bg-rose-400';
         }
         dot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#07120f] ${cls}`;
       }
@@ -1546,6 +1558,7 @@
       syncQueue = Promise.resolve();
       currentRev = 0;
       pendingWrites = 0;
+      activeFeeds = null;
       latestRemoteRounds = null;
       hasAttemptedCreate = creating;
       syncStatus = 'connecting';
@@ -1855,8 +1868,8 @@
         } finally {
           if (capturedEpoch === syncEpoch && capturedRoomCode === state.roomCode) {
             pendingWrites = Math.max(0, pendingWrites - 1);
-            updateSyncStatusUi();
             if (applyRemoteRounds()) renderAll();
+            updateSyncStatusUi();
           }
         }
         return didCommit;
@@ -2037,19 +2050,25 @@
         roundsUnsub();
         roundsUnsub = null;
       }
-      const capturedEpoch = syncEpoch;
+      const feeds = { room: false, rounds: false, failed: false };
+      activeFeeds = feeds;
+      updateSyncStatusUi();
+      const confirmed = snap => !snap.metadata?.fromCache && !snap.metadata?.hasPendingWrites;
       initialSnapshotPromise = new Promise((resolve) => {
         resolveInitialSnapshot = resolve;
       });
       const roomRef = doc(db, 'rooms', roomCode);
-      roomUnsub = onSnapshot(roomRef, async (snap) => {
-        if (capturedEpoch !== syncEpoch) return;
+      roomUnsub = onSnapshot(roomRef, { includeMetadataChanges: true }, async (snap) => {
+        if (activeFeeds !== feeds) return;
+        feeds.room = confirmed(snap);
+        updateSyncStatusUi();
+        if (!feeds.room && !snap.exists()) return;
         if (resolveInitialSnapshot) {
           resolveInitialSnapshot();
           resolveInitialSnapshot = null;
         }
         if (snap.exists()) {
-          clearPendingRoomInit(roomCode);
+          if (feeds.room) clearPendingRoomInit(roomCode);
           const data = snap.data();
           if (!isRealHost || (pendingWrites === 0 && (Number(data.rev) || 0) >= currentRev)) {
             hydrateStateFromRoomData(data, data.rev);
@@ -2057,11 +2076,11 @@
             updateSyncStatusUi();
             renderAll();
           }
-          if (pendingFragmentHostKey && !isRealHost) {
+          if (pendingFragmentHostKey && !isRealHost && feeds.room) {
             const keyToTry = pendingFragmentHostKey;
             pendingFragmentHostKey = '';
             const res = await verifyHostKeyViaProofBatch(keyToTry);
-            if (capturedEpoch !== syncEpoch) return;
+            if (activeFeeds !== feeds) return;
             if (res.ok) {
               isRealHost = true;
               state.hostKey = res.key;
@@ -2088,7 +2107,8 @@
           }
         }
       }, (err) => {
-        if (capturedEpoch !== syncEpoch) return;
+        if (activeFeeds !== feeds) return;
+        feeds.failed = true;
         if (resolveInitialSnapshot) {
           resolveInitialSnapshot();
           resolveInitialSnapshot = null;
@@ -2099,12 +2119,16 @@
       });
 
       const roundsQuery = query(collection(db, 'rooms', roomCode, 'rounds'), orderBy('seq', 'asc'), limit(MAX_REV));
-      roundsUnsub = onSnapshot(roundsQuery, (qs) => {
-        if (capturedEpoch !== syncEpoch) return;
+      roundsUnsub = onSnapshot(roundsQuery, { includeMetadataChanges: true }, (qs) => {
+        if (activeFeeds !== feeds) return;
+        feeds.rounds = confirmed(qs);
         latestRemoteRounds = qs.docs.map(d => d.data());
         if (applyRemoteRounds()) renderAll();
+        updateSyncStatusUi();
       }, (err) => {
-        if (capturedEpoch !== syncEpoch) return;
+        if (activeFeeds !== feeds) return;
+        feeds.failed = true;
+        updateSyncStatusUi();
         handleFirestoreError(err, 'list', 'rooms/' + roomCode + '/rounds');
       });
     }
@@ -4065,12 +4089,12 @@
 
     // Auto-reconnect listeners when network returns or mobile wakes from background
     window.addEventListener('online', () => {
-      if (state.roomCode && state.roomCode !== 'MJ-SYNC0000' && syncStatus !== 'connected') {
+      if (state.roomCode && state.roomCode !== 'MJ-SYNC0000' && visibleSyncStatus() !== 'connected') {
         reconnectRoomSync();
       }
     });
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && state.roomCode && state.roomCode !== 'MJ-SYNC0000' && syncStatus === 'error') {
+      if (!document.hidden && state.roomCode && state.roomCode !== 'MJ-SYNC0000' && visibleSyncStatus() === 'error') {
         reconnectRoomSync();
       }
     });
